@@ -28,6 +28,33 @@ Legend: `[ ]` todo · `[x]` done
 
 **Done when:** GitHub shows the source and commit history, and `uploads/`, `node_modules/`, `bin/` and `obj/` are absent from the repository.
 
+### When you're ready to push
+
+The local repository is finished: branch `main`, two commits, 167 tracked files, clean working tree.
+`uploads/`, `node_modules/`, `dist/`, `.angular/`, `bin/` and `obj/` are confirmed ignored, and no secrets are committed.
+Only the GitHub side is left, so run these commands from the project root in a VS Code terminal:
+
+```powershell
+# 1. Create an empty repo at https://github.com/new
+#    - name: placement-tracker
+#    - visibility: Public
+#    - do NOT add a README, .gitignore or licence (this project already has them)
+
+# 2. Point this project at it (replace YOUR-USERNAME)
+git remote add origin https://github.com/YOUR-USERNAME/placement-tracker.git
+
+# 3. Push the history
+git push -u origin main
+```
+
+Windows will open a browser window the first time and ask you to sign in to GitHub.
+When the push finishes, open the **Actions** tab: the `CI` workflow should start on its own and both jobs
+(`Backend build and tests`, `Frontend build`) should turn green in about 3-5 minutes.
+Then replace `YOUR-USERNAME` in steps 1.6 and 1.7 above, add the badge from 2.6, and tick both.
+
+If the push is rejected with "repository not found", the remote URL has a typo, or the browser sign-in was
+cancelled. Run `git remote -v` to check the URL, and `git push -u origin main` again.
+
 ---
 
 ## Phase 2 — Add a CI build
