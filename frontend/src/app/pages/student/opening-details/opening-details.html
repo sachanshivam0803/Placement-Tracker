@@ -1,0 +1,152 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/student" class="back-link">← Back to openings</a>
+    <p class="eyebrow">Opening details</p>
+    @if (opening(); as current) {
+      <h1>{{ current.jobTitle }}</h1>
+      <p class="page-subtitle">{{ current.companyName }}</p>
+    } @else {
+      <h1>Opening</h1>
+    }
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (opening(); as current) {
+  <div class="detail-layout">
+    <div class="detail-main">
+      <section class="card">
+        <h2>About this role</h2>
+        <p class="description">{{ current.description }}</p>
+        <p class="muted posted">Posted on {{ current.postedOn | date: 'dd MMM yyyy' }}</p>
+
+        @if (current.hasDocument) {
+          <div class="document-box">
+            <div>
+              <strong>Company document</strong>
+              <p class="muted document-name">{{ current.documentFileName || 'Opening details (PDF)' }}</p>
+            </div>
+            <button type="button" class="secondary" (click)="downloadDocument()" [disabled]="downloadingDocument()">
+              {{ downloadingDocument() ? 'Downloading…' : 'Download PDF' }}
+            </button>
+          </div>
+        }
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Eligibility rules</h2>
+            <p class="muted">You must meet every rule below to apply.</p>
+          </div>
+        </div>
+
+        <ul class="rules">
+          <li>
+            <span class="rule-label">Branch</span>
+            <span class="rule-value">{{ current.eligibleBranch }}</span>
+          </li>
+          <li>
+            <span class="rule-label">Minimum CGPA</span>
+            <span class="rule-value">{{ current.minCgpa }}</span>
+          </li>
+          <li>
+            <span class="rule-label">Maximum backlogs</span>
+            <span class="rule-value">{{ current.maxBacklogs }}</span>
+          </li>
+          <li>
+            <span class="rule-label">Graduation year</span>
+            <span class="rule-value">{{ current.graduationYear }}</span>
+          </li>
+          <li>
+            <span class="rule-label">Application deadline</span>
+            <span class="rule-value">{{ current.deadline | date: 'dd MMM yyyy, h:mm a' }}</span>
+          </li>
+        </ul>
+
+        @if (eligibility(); as check) {
+          @if (check.eligible) {
+            <div class="eligibility eligible">
+              <strong>You are eligible for this opening.</strong>
+              <p class="muted">Your profile meets the branch, CGPA, backlog, batch, and deadline rules.</p>
+            </div>
+          } @else {
+            <div class="eligibility not-eligible">
+              <strong>Not eligible yet</strong>
+              <ul>
+                @for (reason of check.reasons; track reason) {
+                  <li>{{ reason }}</li>
+                }
+              </ul>
+              <p class="muted fix-note">
+                Update your <a routerLink="/student/profile">profile</a> if any of the details above are out of date.
+              </p>
+            </div>
+          }
+        }
+      </section>
+    </div>
+
+    <aside class="card summary-card">
+      <div class="status-row">
+        @if (applied()) {
+          <span class="badge applied">Applied</span>
+        }
+        @if (current.isClosed) {
+          <span class="badge closed">Closed</span>
+        } @else if (isClosed(current)) {
+          <span class="badge closed">Deadline passed</span>
+        } @else {
+          <span class="badge open">Open</span>
+        }
+      </div>
+
+      <dl class="facts">
+        <div>
+          <dt>Deadline</dt>
+          <dd [class.warn]="!isClosed(current) && daysLeft(current) <= 3">
+            {{ current.deadline | date: 'dd MMM yyyy, h:mm a' }}
+          </dd>
+        </div>
+        @if (!isClosed(current)) {
+          <div>
+            <dt>Time left</dt>
+            <dd>{{ daysLeft(current) }} day{{ daysLeft(current) === 1 ? '' : 's' }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Applicants</dt>
+          <dd>{{ current.applicantCount }}</dd>
+        </div>
+        <div>
+          <dt>Batch</dt>
+          <dd>{{ current.graduationYear }}</dd>
+        </div>
+      </dl>
+
+      <div class="cta">
+        @if (applied()) {
+          <p class="muted applied-note">You have already applied to this opening.</p>
+          <a class="secondary-link" routerLink="/student/applications">View my applications</a>
+        } @else if (isClosed(current)) {
+          <button type="button" disabled>Applications closed</button>
+        } @else if (eligibility()?.eligible) {
+          <button type="button" (click)="apply()" [disabled]="applying()">
+            {{ applying() ? 'Applying…' : 'Apply now' }}
+          </button>
+        } @else {
+          <button type="button" class="secondary" disabled>Not eligible</button>
+        }
+      </div>
+    </aside>
+  </div>
+}

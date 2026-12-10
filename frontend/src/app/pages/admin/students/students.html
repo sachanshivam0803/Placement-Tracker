@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/admin" class="back-link">← Back to dashboard</a>
+    <p class="eyebrow">Admin workspace</p>
+    <h1>Students</h1>
+    <p class="page-subtitle">Import students from a CSV file or review existing accounts.</p>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="import-grid">
+  <section class="card import-card">
+    <h2>Bulk import</h2>
+    <p class="muted">
+      Use the template so the columns match. Every imported student gets the password
+      <code>Student@123</code> and can reset it later.
+    </p>
+
+    <ol class="steps">
+      <li><strong>Download</strong> the CSV template.</li>
+      <li><strong>Fill</strong> one student per row.</li>
+      <li><strong>Upload</strong> the file and review skipped rows.</li>
+    </ol>
+
+    <button
+      type="button"
+      class="secondary"
+      (click)="downloadTemplate()"
+      [disabled]="downloadingTemplate()"
+    >
+      {{ downloadingTemplate() ? 'Downloading…' : 'Download CSV template' }}
+    </button>
+
+    <div class="file-row">
+      <input
+        #fileInput
+        type="file"
+        accept=".csv,text/csv"
+        aria-label="Choose a student CSV file"
+        (change)="onFileSelected($event)"
+      />
+      <button type="button" (click)="importCsv()" [disabled]="importing() || !selectedFile">
+        {{ importing() ? 'Importing…' : 'Import students' }}
+      </button>
+    </div>
+
+    @if (selectedFile) {
+      <p class="muted file-note">Selected: {{ selectedFile.name }}</p>
+    }
+
+    <p class="muted columns-note">
+      Columns: <code>fullName,email,branch,cgpa,backlogs,graduationYear</code>
+    </p>
+  </section>
+
+  @if (importResult(); as result) {
+    <section class="card result-card">
+      <h2>Import result</h2>
+
+      <div class="result-stats">
+        <div class="result-stat">
+          <span class="result-label">Created</span>
+          <span class="result-value created">{{ result.created }}</span>
+        </div>
+        <div class="result-stat">
+          <span class="result-label">Skipped</span>
+          <span class="result-value skipped">{{ result.skipped }}</span>
+        </div>
+      </div>
+
+      @if (result.errors.length > 0) {
+        <div class="table-wrap">
+          <table class="table error-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rowError of result.errors; track $index) {
+                <tr>
+                  <td>{{ rowError.row }}</td>
+                  <td>{{ rowError.message }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">No skipped rows.</p>
+      }
+    </section>
+  }
+</div>
+
+<section class="card table-card students-card">
+  <div class="table-header">
+    <h2>Student accounts</h2>
+    <span class="muted">{{ students().length }} total</span>
+  </div>
+
+  @if (loading()) {
+    <p class="muted table-message">Loading…</p>
+  } @else if (students().length === 0) {
+    <p class="muted table-message">No students yet. Import a CSV to add some.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Branch</th>
+            <th>CGPA</th>
+            <th>Backlogs</th>
+            <th>Batch</th>
+            <th>Resume</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of students(); track student.id) {
+            <tr>
+              <td>
+                <strong class="student-name">{{ student.fullName }}</strong>
+                <span class="muted email">{{ student.email }}</span>
+              </td>
+              <td>{{ student.branch ?? '—' }}</td>
+              <td>{{ student.cgpa ?? '—' }}</td>
+              <td>{{ student.backlogCount ?? '—' }}</td>
+              <td>{{ student.graduationYear ?? '—' }}</td>
+              <td>{{ student.hasResume ? 'Uploaded' : 'Not uploaded' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,114 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Student workspace</p>
+    <h1>My profile</h1>
+    <p class="page-subtitle">Keep your details accurate. These values are used for every eligibility check.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary-link" routerLink="/student">Back to openings</a>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (profile(); as current) {
+  <div class="profile-layout">
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Profile details</h2>
+          <p class="muted">Used to calculate eligibility for openings.</p>
+        </div>
+        <span class="email-pill">{{ current.email }}</span>
+      </div>
+
+      <form (ngSubmit)="submit()">
+        <label>
+          Full name
+          <input type="text" name="fullName" [(ngModel)]="fullName" required />
+        </label>
+
+        <label>
+          Branch
+          <input type="text" name="branch" [(ngModel)]="branch" placeholder="e.g. CSE" required />
+        </label>
+
+        <div class="row3">
+          <label>
+            CGPA
+            <input type="number" name="cgpa" [(ngModel)]="cgpa" step="0.01" min="0" max="10" required />
+          </label>
+
+          <label>
+            Backlogs
+            <input type="number" name="backlogCount" [(ngModel)]="backlogCount" min="0" required />
+          </label>
+
+          <label>
+            Graduation year
+            <input type="number" name="graduationYear" [(ngModel)]="graduationYear" min="2000" max="2100" required />
+          </label>
+        </div>
+
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save profile' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Resume</h2>
+          <p class="muted">Upload a PDF so the placement team can review your application.</p>
+        </div>
+        @if (current.hasResume) {
+          <span class="badge selected">On file</span>
+        } @else {
+          <span class="badge closed">Missing</span>
+        }
+      </div>
+
+      <div class="resume-state" [class.has-file]="current.hasResume">
+        @if (current.hasResume) {
+          <strong>A PDF resume is on file.</strong>
+          <p class="muted">You can upload a new file to replace it.</p>
+        } @else {
+          <strong>No resume uploaded yet.</strong>
+          <p class="muted">Admins will see “Not uploaded” until you add one.</p>
+        }
+      </div>
+
+      <label class="file-label">
+        Choose PDF
+        <input
+          #resumeInput
+          type="file"
+          name="resume"
+          accept="application/pdf,.pdf"
+          (change)="onResumeSelected($event)"
+        />
+      </label>
+      <p class="muted help">PDF only, maximum 5 MB.</p>
+
+      @if (pendingResume; as file) {
+        <div class="pending-file">
+          <span class="muted">Selected file</span>
+          <strong>{{ file.name }}</strong>
+        </div>
+
+        <button type="button" (click)="uploadResume()" [disabled]="uploading()">
+          {{ uploading() ? 'Uploading…' : 'Upload resume' }}
+        </button>
+      }
+    </section>
+  </div>
+}

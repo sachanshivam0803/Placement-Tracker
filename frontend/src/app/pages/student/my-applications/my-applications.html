@@ -1,0 +1,128 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Student workspace</p>
+    <h1>My applications</h1>
+    <p class="page-subtitle">Track where each application stands and review the full status timeline.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary-link" routerLink="/student">Browse openings</a>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (applications().length === 0) {
+  <div class="empty-state">
+    You have not applied to any opening yet.
+    <div class="empty-action"><a routerLink="/student">Find an opening</a></div>
+  </div>
+} @else {
+  <div class="applications-list">
+    @for (application of applications(); track application.id) {
+      <article class="card application">
+        <div class="application-main">
+          <div>
+            <p class="company">{{ application.companyName }}</p>
+            <h2>{{ application.jobTitle }}</h2>
+            <p class="muted applied-on">Applied on {{ application.appliedOn | date: 'dd MMM yyyy, h:mm a' }}</p>
+          </div>
+
+          <div class="actions">
+            <span class="badge" [class]="'badge ' + application.status.toLowerCase()">
+              {{ application.status }}
+            </span>
+
+            @if (application.status === 'Applied') {
+              @if (confirmingId() === application.id) {
+                <span class="confirm-text">Withdraw this application?</span>
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="withdraw(application)"
+                  [disabled]="withdrawingId() === application.id"
+                >
+                  {{ withdrawingId() === application.id ? 'Withdrawing…' : 'Confirm withdraw' }}
+                </button>
+                <button type="button" class="secondary" (click)="cancelWithdraw()">Cancel</button>
+              } @else {
+                <button type="button" class="secondary" (click)="startWithdraw(application.id)">
+                  Withdraw
+                </button>
+              }
+            }
+          </div>
+        </div>
+
+        @if (application.interviews.length > 0) {
+          <div class="interviews-wrap">
+            <p class="timeline-title">Interview schedule</p>
+            <ul class="interview-list">
+              @for (interview of application.interviews; track interview.id) {
+                <li>
+                  <div class="interview-main">
+                    <strong>{{ interview.roundName }} round</strong>
+                    <span class="badge interview">{{ interview.mode }}</span>
+                  </div>
+                  <p class="muted interview-time">
+                    {{ interview.scheduledAt | date: 'dd MMM yyyy, h:mm a' }}
+                  </p>
+                  @if (interview.venueOrLink) {
+                    <p class="muted interview-meta">
+                      {{ interview.mode === 'Online' ? 'Link' : 'Venue' }}: {{ interview.venueOrLink }}
+                    </p>
+                  }
+                  @if (interview.notes) {
+                    <p class="muted interview-meta">Notes: {{ interview.notes }}</p>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (application.offer; as offer) {
+          <div class="offer-wrap">
+            <div class="offer-head">
+              <p class="timeline-title">Offer</p>
+              <span class="badge" [class]="'badge ' + offer.status.toLowerCase()">
+                {{ offer.status }}
+              </span>
+            </div>
+            <p class="offer-details">
+              <strong>{{ offer.package }} LPA</strong> · {{ offer.role }} · {{ offer.location }}
+            </p>
+            <p class="muted offer-deadline">
+              Respond by {{ offer.responseDeadline | date: 'dd MMM yyyy, h:mm a' }}
+            </p>
+            <a class="offer-link" routerLink="/student/offers">Open my offers →</a>
+          </div>
+        }
+
+        @if (application.timeline.length > 0) {
+          <div class="timeline-wrap">
+            <p class="timeline-title">Status timeline</p>
+            <ol class="timeline">
+              @for (step of application.timeline; track $index; let last = $last) {
+                <li [class.current]="last">
+                  <span class="dot" [class]="'dot ' + step.status.toLowerCase()"></span>
+                  <div class="step-body">
+                    <span class="step-status">{{ step.status }}</span>
+                    <span class="muted">{{ step.changedOn | date: 'dd MMM yyyy, h:mm a' }}</span>
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      </article>
+    }
+  </div>
+}

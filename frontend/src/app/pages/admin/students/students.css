@@ -1,0 +1,134 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+.import-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.import-card h2,
+.result-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.steps {
+  margin: 16px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.file-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.file-row input[type='file'] {
+  flex: 1;
+  min-width: 200px;
+  margin-top: 0;
+  padding: 8px;
+  font-size: 0.86rem;
+}
+
+.file-note,
+.columns-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+}
+
+.result-stats {
+  display: flex;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.result-stat {
+  flex: 1;
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.result-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.result-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.result-value.created {
+  color: #047857;
+}
+
+.result-value.skipped {
+  color: #b45309;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 8px;
+}
+
+.table-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.table-message {
+  padding: 8px 20px 20px;
+}
+
+.student-name {
+  display: block;
+  color: #111827;
+}
+
+.email {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+}
+
+.error-table {
+  min-width: 0;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 900px) {
+  .import-grid {
+    grid-template-columns: 1fr;
+  }
+}

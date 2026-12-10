@@ -1,0 +1,202 @@
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f3f4ff;
+  border: 1px solid var(--primary-border);
+  color: var(--primary-hover);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.analytics-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+/* The stat card styles live in the dashboard component, so the analytics page
+   defines its own copy here (Angular component styles are scoped). */
+.analytics-stats .stat {
+  background: #fff;
+  border: 1px solid #e6e8ef;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.analytics-stats .stat-label {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.analytics-stats .stat-value {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.analytics-stats .stat.highlight {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+
+.analytics-stats .stat.highlight .stat-value {
+  color: var(--primary-hover);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.chart-card {
+  padding: 20px 22px;
+}
+
+.chart-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.chart-subtitle {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+}
+
+.bar-list {
+  display: grid;
+  gap: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-label {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-track {
+  display: block;
+  height: 14px;
+  background: #f3f4f6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  min-width: 2px;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.funnel {
+  background: linear-gradient(90deg, #6366f1, #4f46e5);
+}
+
+.bar-fill.branch {
+  background: linear-gradient(90deg, #34d399, #059669);
+}
+
+.bar-fill.company {
+  background: linear-gradient(90deg, #fbbf24, #d97706);
+}
+
+.bar-value {
+  text-align: right;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-strong);
+}
+
+/* --- Weekly column chart --- */
+
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 230px;
+  padding-top: 10px;
+}
+
+.week-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+
+.week-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.week-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  flex: 1;
+  background: #f9fafb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.week-bar {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #818cf8, #4f46e5);
+  border-radius: 6px 6px 0 0;
+  transition: height 0.3s ease;
+}
+
+.week-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .analytics-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .analytics-stats {
+    grid-template-columns: 1fr;
+  }
+}

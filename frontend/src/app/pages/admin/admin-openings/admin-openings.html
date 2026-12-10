@@ -1,0 +1,245 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Admin workspace</p>
+    <h1>Dashboard &amp; openings</h1>
+    <p class="page-subtitle">Post new opportunities, manage deadlines, and track applications across branches.</p>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (dashboard(); as stats) {
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label">Openings</span>
+      <span class="stat-value">{{ stats.openings }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Students</span>
+      <span class="stat-value">{{ stats.students }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Applications</span>
+      <span class="stat-value">{{ stats.applications }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Shortlisted</span>
+      <span class="stat-value">{{ stats.shortlisted }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Interview</span>
+      <span class="stat-value">{{ stats.interview }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Selected</span>
+      <span class="stat-value success">{{ stats.selected }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Rejected</span>
+      <span class="stat-value muted-value">{{ stats.rejected }}</span>
+    </div>
+  </div>
+
+  @if (stats.offersByBranch.length > 0) {
+    <div class="offers-card">
+      <span class="offers-title">Offers by branch</span>
+      <div class="offers-list">
+        @for (offer of stats.offersByBranch; track offer.branch) {
+          <span class="offer-pill">{{ offer.branch }} <strong>{{ offer.count }}</strong></span>
+        }
+      </div>
+    </div>
+  }
+}
+
+<div class="layout">
+  <section class="card form-card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{{ editingId() ? 'Editing' : 'New opening' }}</p>
+        <h2>{{ editingId() ? 'Edit opening' : 'Post an opening' }}</h2>
+      </div>
+      @if (editingId()) {
+        <span class="badge applied">Editing mode</span>
+      }
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <div class="form-grid">
+        <label>
+          Company
+          <input type="text" name="companyName" [(ngModel)]="companyName" required placeholder="Company name" />
+        </label>
+
+        <label>
+          Job title
+          <input type="text" name="jobTitle" [(ngModel)]="jobTitle" required placeholder="e.g. Software Engineer Intern" />
+        </label>
+      </div>
+
+      <label>
+        Description
+        <textarea name="description" rows="3" [(ngModel)]="description" required placeholder="What will the student work on?"></textarea>
+      </label>
+
+      <label>
+        Eligible branch
+        <input type="text" name="eligibleBranch" [(ngModel)]="eligibleBranch" required placeholder='e.g. CSE or "Any"' />
+        <span class="help">Use "Any" to allow all branches.</span>
+      </label>
+
+      <div class="row3">
+        <label>
+          Min CGPA
+          <input type="number" name="minCgpa" [(ngModel)]="minCgpa" step="0.01" min="0" max="10" required />
+        </label>
+
+        <label>
+          Max backlogs
+          <input type="number" name="maxBacklogs" [(ngModel)]="maxBacklogs" min="0" required />
+        </label>
+
+        <label>
+          Batch / graduation year
+          <input type="number" name="graduationYear" [(ngModel)]="graduationYear" min="2000" max="2100" required />
+        </label>
+      </div>
+
+      <label>
+        Application deadline
+        <input type="datetime-local" name="deadline" [(ngModel)]="deadline" required />
+      </label>
+
+      <label>
+        Company document (optional)
+        <input
+          #documentInput
+          type="file"
+          name="document"
+          accept="application/pdf,.pdf"
+          (change)="onDocumentSelected($event)"
+        />
+        <span class="help">PDF only, maximum 5 MB. Students can download it from the opening details page.</span>
+        @if (editingHasDocument) {
+          <span class="help">A document is already attached. Choosing a new file replaces it.</span>
+        }
+      </label>
+
+      @if (pendingDocument; as file) {
+        <div class="pending-file">
+          <span class="muted">Selected file</span>
+          <strong>{{ file.name }}</strong>
+        </div>
+      }
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : (editingId() ? 'Save changes' : 'Post opening') }}
+        </button>
+
+        @if (editingId()) {
+          <button type="button" class="secondary" (click)="cancelEdit()" [disabled]="saving()">
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="card table-card">
+    <div class="section-head">
+      <div>
+        <h2>Posted openings</h2>
+        <p class="muted section-sub">Manage, edit, close, or review applicants.</p>
+      </div>
+      <span class="count-pill">{{ openings().length }} total</span>
+    </div>
+
+    @if (loading()) {
+      <p class="muted">Loading…</p>
+    } @else if (openings().length === 0) {
+      <div class="empty-state">No openings yet. Use the form to post the first one.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Company / role</th>
+              <th>Eligibility</th>
+              <th>Deadline</th>
+              <th>Applicants</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (opening of openings(); track opening.id) {
+              <tr [class.editing-row]="editingId() === opening.id">
+                <td>
+                  <strong class="company-name">{{ opening.companyName }}</strong>
+                  <div class="role-name">
+                    {{ opening.jobTitle }}
+                    @if (opening.hasDocument) {
+                      <span class="doc-chip">PDF</span>
+                    }
+                  </div>
+                </td>
+                <td class="eligibility-cell">
+                  <span>{{ opening.eligibleBranch }}</span>
+                  <span class="muted">CGPA {{ opening.minCgpa }}+ · {{ opening.maxBacklogs }} backlog(s) · {{ opening.graduationYear }}</span>
+                </td>
+                <td class="deadline-cell">
+                  <span>{{ opening.deadline | date: 'dd MMM yyyy' }}</span>
+                  <span class="muted">{{ opening.deadline | date: 'h:mm a' }}</span>
+                </td>
+                <td class="applicants-cell">
+                  <span class="applicant-count">{{ opening.applicantCount }}</span>
+                  <span class="muted">applicant{{ opening.applicantCount === 1 ? '' : 's' }}</span>
+                </td>
+                <td>
+                  <div class="status-stack">
+                    @if (opening.isClosed) {
+                      <span class="badge closed">Closed by admin</span>
+                    } @else if (isDeadlinePassed(opening)) {
+                      <span class="badge closed">Deadline passed</span>
+                    } @else {
+                      <span class="badge open">Open</span>
+                    }
+                  </div>
+                </td>
+                <td class="actions">
+                  <button type="button" class="secondary" (click)="startEdit(opening)">Edit</button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    (click)="toggleClosed(opening)"
+                    [disabled]="togglingId() === opening.id"
+                  >
+                    {{ togglingId() === opening.id ? 'Saving…' : (opening.isClosed ? 'Reopen' : 'Close') }}
+                  </button>
+                  @if (opening.isClosed) {
+                    <button
+                      type="button"
+                      class="danger"
+                      (click)="deleteOpening(opening)"
+                      [disabled]="deletingId() === opening.id"
+                    >
+                      {{ deletingId() === opening.id ? 'Deleting…' : 'Delete' }}
+                    </button>
+                  }
+                  <a class="table-link" [routerLink]="['/admin/openings', opening.id, 'applicants']">Applicants</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

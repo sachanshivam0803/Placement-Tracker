@@ -1,0 +1,230 @@
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f3f4ff;
+  border: 1px solid var(--primary-border);
+  color: var(--primary-hover);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.applications-list {
+  display: grid;
+  gap: 18px;
+}
+
+.application-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.company {
+  margin: 0 0 4px;
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.application h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.applied-on {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.confirm-text {
+  font-size: 0.88rem;
+  color: #b45309;
+  font-weight: 600;
+}
+
+.timeline-wrap {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #eaecf0;
+}
+
+.interviews-wrap {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #eaecf0;
+}
+
+.offer-wrap {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #eaecf0;
+}
+
+.offer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.offer-head .timeline-title {
+  margin: 0;
+}
+
+.offer-details {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.offer-deadline {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+}
+
+.offer-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.interview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.interview-list li {
+  background: #faf9ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.interview-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.interview-time {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+}
+
+.interview-meta {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+}
+
+.timeline-title {
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.timeline li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  bottom: 0;
+  width: 2px;
+  background: #e5e7eb;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d1d5db;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #e5e7eb;
+  margin-top: 2px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.dot.applied { background: #3b82f6; box-shadow: 0 0 0 3px #dbeafe; }
+.dot.shortlisted { background: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
+.dot.interview { background: #8b5cf6; box-shadow: 0 0 0 3px #ede9fe; }
+.dot.selected { background: #10b981; box-shadow: 0 0 0 3px #d1fae5; }
+.dot.rejected { background: #ef4444; box-shadow: 0 0 0 3px #fee2e2; }
+
+.step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.step-status {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.timeline li.current .step-status {
+  color: #111827;
+}
+
+.step-body .muted {
+  font-size: 0.82rem;
+}
+
+.empty-action {
+  margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+  .actions {
+    justify-content: flex-start;
+  }
+}

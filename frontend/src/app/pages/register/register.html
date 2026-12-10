@@ -1,0 +1,83 @@
+<div class="auth-layout">
+  <section class="auth-panel">
+    <p class="eyebrow">Student registration</p>
+    <h1>Create your account</h1>
+    <p class="muted lead">
+      Your profile details power the eligibility check, so you can see exactly where you stand for each opening.
+    </p>
+    <ul class="checklist muted">
+      <li>Use your real branch and graduation year.</li>
+      <li>Keep CGPA and backlog count accurate.</li>
+      <li>You can update your profile later.</li>
+    </ul>
+  </section>
+
+  <section class="card auth-card">
+    <h2>Student details</h2>
+    <p class="muted">All fields are required for eligibility checks.</p>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        Full name
+        <input type="text" name="fullName" [(ngModel)]="fullName" required placeholder="Your full name" />
+      </label>
+
+      <label>
+        Email
+        <input type="email" name="email" [(ngModel)]="email" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+
+      <label>
+        Password (min 6 characters)
+        <div class="password-row">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            required
+            minlength="6"
+            autocomplete="new-password"
+            placeholder="Create a password"
+          />
+          <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </label>
+
+      <label>
+        Branch
+        <input type="text" name="branch" [(ngModel)]="branch" placeholder="e.g. CSE" required />
+      </label>
+
+      <div class="row">
+        <label>
+          CGPA
+          <input type="number" name="cgpa" [(ngModel)]="cgpa" step="0.01" min="0" max="10" required placeholder="8.5" />
+        </label>
+
+        <label>
+          Backlogs
+          <input type="number" name="backlogCount" [(ngModel)]="backlogCount" min="0" required placeholder="0" />
+        </label>
+
+        <label>
+          Graduation year
+          <input type="number" name="graduationYear" [(ngModel)]="graduationYear" min="2000" max="2100" required placeholder="2027" />
+        </label>
+      </div>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <button type="submit" class="block" [disabled]="loading">
+        {{ loading ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="muted auth-footer">
+      Already registered? <a routerLink="/login">Log in</a>
+    </p>
+  </section>
+</div>

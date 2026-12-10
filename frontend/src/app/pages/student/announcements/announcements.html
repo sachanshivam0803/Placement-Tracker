@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Student workspace</p>
+    <h1>Notice board</h1>
+    <p class="page-subtitle">Announcements from the placement cell. High priority notices are highlighted.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (announcements().length === 0) {
+  <div class="empty-state">
+    No announcements for you right now. Check back later — notices for your branch and batch will appear here.
+  </div>
+} @else {
+  @if (highPriority().length > 0) {
+    <div class="priority-banner">
+      <span class="banner-icon">📌</span>
+      <div>
+        <strong>{{ highPriority().length }} important announcement{{ highPriority().length > 1 ? 's' : '' }}</strong>
+        <p class="banner-text">
+          @for (announcement of highPriority(); track announcement.id) {
+            <span class="banner-item">{{ announcement.title }}</span>
+          }
+        </p>
+      </div>
+    </div>
+  }
+
+  <div class="announcement-list">
+    @for (announcement of announcements(); track announcement.id) {
+      <article class="card announcement" [class.high]="announcement.priority === 'High'">
+        <div class="item-head">
+          <div>
+            <div class="item-tags">
+              <span class="badge" [class.high]="announcement.priority === 'High'">
+                {{ announcement.priority }}
+              </span>
+              @if (announcement.targetBranch) {
+                <span class="badge applied">{{ announcement.targetBranch }}</span>
+              }
+              @if (announcement.targetBatch) {
+                <span class="badge applied">Batch {{ announcement.targetBatch }}</span>
+              }
+            </div>
+            <h2>{{ announcement.title }}</h2>
+          </div>
+        </div>
+
+        <p class="item-body">{{ announcement.body }}</p>
+
+        <p class="muted item-meta">
+          Posted {{ announcement.createdOn | date: 'dd MMM yyyy, h:mm a' }}
+          @if (announcement.expiresOn) {
+            · Visible until {{ announcement.expiresOn | date: 'dd MMM yyyy, h:mm a' }}
+          }
+        </p>
+      </article>
+    }
+  </div>
+}

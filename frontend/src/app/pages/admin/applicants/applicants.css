@@ -1,0 +1,239 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.meta-bar {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: -8px 0 20px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.meta-item strong {
+  color: var(--text);
+}
+
+.table-card {
+  padding: 8px 0;
+}
+
+.student-name {
+  display: block;
+  color: #111827;
+}
+
+.email {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+}
+
+.resume-btn {
+  padding: 7px 10px;
+  font-size: 0.8rem;
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+select {
+  width: auto;
+  min-width: 130px;
+  margin-top: 0;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
+/* --- Interview scheduling panel --- */
+
+.interview-row td {
+  background: #f9fafb;
+  padding: 16px 18px;
+}
+
+.interview-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.panel-title {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.interview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.interview-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
+.interview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.interview-grid label {
+  font-size: 0.85rem;
+}
+
+.interview-grid input,
+.interview-grid select {
+  margin-top: 4px;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
+.interview-grid .full {
+  grid-column: 1 / -1;
+}
+
+.interview-form button {
+  margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+  .interview-panel,
+  .interview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.table td button {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+}
+
+.table-note {
+  margin-top: 14px;
+  font-size: 0.84rem;
+}
+
+.check-col {
+  width: 44px;
+  padding-right: 0;
+}
+
+.row-check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.row-check:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 12px;
+}
+
+.bulk-count {
+  font-weight: 700;
+  color: #3730a3;
+  font-size: 0.9rem;
+}
+
+.bulk-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bulk-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.bulk-label select {
+  width: auto;
+  min-width: 140px;
+  margin-top: 0;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+  background: #fff;
+}
+
+.bulk-bar button {
+  padding: 9px 14px;
+  font-size: 0.86rem;
+}
+
+/* --- Offer panel --- */
+
+.offer-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.offer-summary p {
+  margin: 8px 0 0;
+}
+
+.offer-letter-row {
+  margin-top: 12px;
+}
+
+.help {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}

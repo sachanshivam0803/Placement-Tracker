@@ -1,0 +1,118 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Student workspace</p>
+    <h1>My offers</h1>
+    <p class="page-subtitle">Review offers from companies, download the letter, and accept or decline before the deadline.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary-link" routerLink="/student/applications">My applications</a>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (offers().length === 0) {
+  <div class="empty-state">
+    You do not have any offers yet. Offers appear here after an admin selects you and sends one.
+    <div class="empty-action"><a routerLink="/student/applications">See my applications</a></div>
+  </div>
+} @else {
+  <div class="offers-list">
+    @for (offer of offers(); track offer.id) {
+      <article class="card offer">
+        <div class="offer-main">
+          <div>
+            <p class="company">{{ offer.companyName }}</p>
+            <h2>{{ offer.jobTitle }}</h2>
+            <p class="muted">Sent on {{ offer.createdOn | date: 'dd MMM yyyy' }}</p>
+          </div>
+
+          <div class="offer-status">
+            <span class="badge" [class]="'badge ' + offer.status.toLowerCase()">
+              {{ offer.status }}
+            </span>
+          </div>
+        </div>
+
+        <div class="offer-details">
+          <div class="detail">
+            <span class="detail-label">Package</span>
+            <span class="detail-value">{{ offer.package }} LPA</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Role</span>
+            <span class="detail-value">{{ offer.role }}</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Location</span>
+            <span class="detail-value">{{ offer.location }}</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Joining date</span>
+            <span class="detail-value">{{ offer.joiningDate | date: 'dd MMM yyyy' }}</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Response deadline</span>
+            <span class="detail-value">{{ offer.responseDeadline | date: 'dd MMM yyyy, h:mm a' }}</span>
+          </div>
+        </div>
+
+        <div class="offer-actions">
+          @if (offer.hasLetter) {
+            <button
+              type="button"
+              class="secondary"
+              (click)="downloadLetter(offer)"
+              [disabled]="downloadingId() === offer.id"
+            >
+              {{ downloadingId() === offer.id ? 'Downloading…' : 'Download offer letter' }}
+            </button>
+          } @else {
+            <span class="muted">No offer letter attached.</span>
+          }
+
+          @if (offer.status === 'Pending') {
+            @if (isPastDeadline(offer)) {
+              <span class="deadline-note">The response deadline has passed.</span>
+            } @else if (confirmingId() === offer.id) {
+              <span class="confirm-text">
+                {{ confirmAction() === 'accept' ? 'Accept this offer?' : 'Decline this offer?' }}
+              </span>
+              <button
+                type="button"
+                [class.danger]="confirmAction() === 'decline'"
+                (click)="respond(offer)"
+                [disabled]="respondingId() === offer.id"
+              >
+                {{
+                  respondingId() === offer.id
+                    ? 'Saving…'
+                    : (confirmAction() === 'accept' ? 'Confirm accept' : 'Confirm decline')
+                }}
+              </button>
+              <button type="button" class="secondary" (click)="cancelRespond()">Cancel</button>
+            } @else {
+              <button type="button" (click)="startRespond(offer, 'accept')">Accept offer</button>
+              <button type="button" class="danger" (click)="startRespond(offer, 'decline')">
+                Decline
+              </button>
+            }
+          } @else if (offer.respondedOn) {
+            <span class="muted">
+              You {{ offer.status === 'Accepted' ? 'accepted' : 'declined' }} this offer on
+              {{ offer.respondedOn | date: 'dd MMM yyyy, h:mm a' }}.
+            </span>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}

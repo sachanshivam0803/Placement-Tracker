@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Logs
+*.log
+
+# Uploaded resumes (local demo files)
+backend/PlacementTracker.Api/uploads/
+
+# Publish and test output
+.publish/
+publish/
+TestResults/
+*.trx
+coverage/
+
+# IDE-specific files (tasks.json is still shared)
+.vscode/settings.json
+.idea/
+*.suo

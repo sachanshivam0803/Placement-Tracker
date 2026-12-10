@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Backend (API)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Remove-Item Env:CustomAfterMicrosoftCommonTargets,Env:CustomAfterMicrosoftCommonCrossTargetingTargets,Env:CSDEVKIT_PROJECTDATA_TASKS_ASSEMBLY,Env:EnableProjectDataOnBuild -ErrorAction SilentlyContinue; dotnet run"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/backend/PlacementTracker.Api"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Frontend (Angular)",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["start", "--", "--port", "4200"],
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Full Project",
+      "dependsOrder": "parallel",
+      "dependsOn": ["Run Backend (API)", "Run Frontend (Angular)"],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

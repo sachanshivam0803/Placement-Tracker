@@ -1,0 +1,25 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Deploy with: Render Dashboard -> New -> Blueprint -> pick this repository.
+#
+# The API needs a SQL Server database. Render does not host SQL Server, so
+# create one first (Azure SQL, Somee, MonsterASP, ...) and paste its connection
+# string into ConnectionStrings__Default when Render asks for it.
+services:
+  - type: web
+    name: placement-tracker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Key
+        generateValue: true
+      - key: SeedAdmin__Email
+        value: admin@placement.local
+      - key: SeedAdmin__FullName
+        value: Placement Officer
+      - key: SeedAdmin__Password
+        sync: false
+      - key: ConnectionStrings__Default
+        sync: false

@@ -1,0 +1,71 @@
+<div class="auth-layout">
+  <section class="auth-panel">
+    <p class="eyebrow">Placement &amp; Internship Tracker</p>
+    <h1>Welcome back</h1>
+    <p class="muted lead">
+      Check new openings, see exactly why you are eligible, and track every application in one place.
+    </p>
+
+    <div class="feature-list">
+      <div class="feature">
+        <span class="feature-dot"></span>
+        <div>
+          <strong>Clear eligibility</strong>
+          <p class="muted">See every rule you pass or fail before applying.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <span class="feature-dot"></span>
+        <div>
+          <strong>Application tracking</strong>
+          <p class="muted">Follow your status from Applied to Selected.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card auth-card">
+    <h2>Log in</h2>
+    <p class="muted">Use the email and password you registered with.</p>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        Email
+        <input type="email" name="email" [(ngModel)]="email" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+
+      <label>
+        Password
+        <div class="password-row">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            required
+            autocomplete="current-password"
+            placeholder="Your password"
+          />
+          <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </label>
+
+      <p class="forgot-row"><a routerLink="/forgot-password">Forgot password?</a></p>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <button type="submit" class="block" [disabled]="loading">
+        {{ loading ? 'Logging in…' : 'Log in' }}
+      </button>
+    </form>
+
+    <p class="muted auth-footer">
+      New student? <a routerLink="/register">Create an account</a>
+    </p>
+
+    <p class="demo-note">Demo admin: <code>admin@placement.local</code> / <code>Admin@123</code></p>
+  </section>
+</div>

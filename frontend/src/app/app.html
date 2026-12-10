@@ -1,0 +1,92 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark">PT</span>
+      <span class="brand-name">Placement Tracker</span>
+    </a>
+
+    @if (auth.user(); as user) {
+      <nav class="nav">
+        @if (user.role === 'Student') {
+          <a routerLink="/student" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Openings</a>
+          <a routerLink="/student/applications" routerLinkActive="active">My applications</a>
+          <a routerLink="/student/offers" routerLinkActive="active">Offers</a>
+          <a routerLink="/student/announcements" routerLinkActive="active">Notices</a>
+          <a routerLink="/student/profile" routerLinkActive="active">Profile</a>
+        } @else {
+          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+          <a routerLink="/admin/analytics" routerLinkActive="active">Analytics</a>
+          <a routerLink="/admin/students" routerLinkActive="active">Students</a>
+          <a routerLink="/admin/announcements" routerLinkActive="active">Announcements</a>
+        }
+      </nav>
+
+      <div class="user-area">
+        <div class="bell-wrap">
+          <button
+            type="button"
+            class="bell"
+            aria-label="Notifications"
+            [attr.aria-expanded]="showNotifications"
+            (click)="toggleNotifications()"
+          >
+            <span class="bell-icon">🔔</span>
+            @if (notifications.unreadCount() > 0) {
+              <span class="bell-count">{{ notifications.unreadCount() }}</span>
+            }
+          </button>
+
+          @if (showNotifications) {
+            <div class="notifications-panel">
+              <div class="notifications-head">
+                <strong>Notifications</strong>
+                <button
+                  type="button"
+                  class="link-btn"
+                  (click)="markAllRead()"
+                  [disabled]="notifications.unreadCount() === 0"
+                >
+                  Mark all read
+                </button>
+              </div>
+
+              @if (notifications.notifications().length === 0) {
+                <p class="muted notifications-empty">No notifications yet.</p>
+              } @else {
+                <div class="notifications-list">
+                  @for (notification of notifications.notifications(); track notification.id) {
+                    <button
+                      type="button"
+                      class="notification"
+                      [class.unread]="!notification.isRead"
+                      (click)="openNotification(notification)"
+                    >
+                      <span class="notification-dot"></span>
+                      <span class="notification-body">
+                        <span>{{ notification.message }}</span>
+                        <span class="notification-time">{{ notification.createdOn | date: 'dd MMM, h:mm a' }}</span>
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <span class="role-pill" [class.admin]="user.role === 'Admin'">{{ user.role }}</span>
+        <span class="who">{{ user.fullName }}</span>
+        <button type="button" class="secondary small" (click)="logout()">Log out</button>
+      </div>
+    } @else {
+      <div class="user-area">
+        <a routerLink="/login" routerLinkActive="active" class="nav-link">Log in</a>
+        <a routerLink="/register" class="btn-link">Create account</a>
+      </div>
+    }
+  </div>
+</header>
+
+<main class="page">
+  <router-outlet />
+</main>

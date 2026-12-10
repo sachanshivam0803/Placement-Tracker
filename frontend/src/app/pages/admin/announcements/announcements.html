@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/admin" class="back-link">← Back to dashboard</a>
+    <p class="eyebrow">Admin workspace</p>
+    <h1>Announcements</h1>
+    <p class="page-subtitle">Post notices for everyone or target a branch and batch. High priority notices are highlighted for students.</p>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="layout">
+  <section class="card form-card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{{ editingId() ? 'Editing' : 'New announcement' }}</p>
+        <h2>{{ editingId() ? 'Edit announcement' : 'Post an announcement' }}</h2>
+      </div>
+      @if (editingId()) {
+        <span class="badge applied">Editing mode</span>
+      }
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        Title
+        <input type="text" name="title" [(ngModel)]="title" required placeholder="e.g. TCS drive on Monday" />
+      </label>
+
+      <label>
+        Message
+        <textarea name="body" rows="5" [(ngModel)]="body" required placeholder="What should students know?"></textarea>
+      </label>
+
+      <div class="row3">
+        <label>
+          Priority
+          <select name="priority" [(ngModel)]="priority">
+            <option value="Normal">Normal</option>
+            <option value="High">High</option>
+          </select>
+        </label>
+
+        <label>
+          Target branch
+          <input type="text" name="targetBranch" [(ngModel)]="targetBranch" placeholder="Any" />
+        </label>
+
+        <label>
+          Target batch
+          <input type="number" name="targetBatch" [(ngModel)]="targetBatch" min="2000" max="2100" placeholder="Any" />
+        </label>
+      </div>
+
+      <label>
+        Expires on (optional)
+        <input type="datetime-local" name="expiresOn" [(ngModel)]="expiresOn" />
+        <span class="help">Leave empty to keep the announcement visible forever.</span>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : (editingId() ? 'Save changes' : 'Post announcement') }}
+        </button>
+
+        @if (editingId()) {
+          <button type="button" class="secondary" (click)="cancelEdit()" [disabled]="saving()">
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="card list-card">
+    <div class="section-head">
+      <div>
+        <h2>Notice board</h2>
+        <p class="muted section-sub">Newest first. Expired notices stay here for admins.</p>
+      </div>
+      <span class="count-pill">{{ announcements().length }} total</span>
+    </div>
+
+    @if (loading()) {
+      <p class="muted">Loading…</p>
+    } @else if (announcements().length === 0) {
+      <div class="empty-state">No announcements yet. Use the form to post the first one.</div>
+    } @else {
+      <div class="announcement-list">
+        @for (announcement of announcements(); track announcement.id) {
+          <article
+            class="announcement-item"
+            [class.high]="announcement.priority === 'High'"
+            [class.expired]="announcement.isExpired"
+          >
+            <div class="item-head">
+              <div>
+                <div class="item-tags">
+                  <span class="badge" [class.high]="announcement.priority === 'High'">
+                    {{ announcement.priority }}
+                  </span>
+                  @if (announcement.isExpired) {
+                    <span class="badge closed">Expired</span>
+                  }
+                </div>
+                <h3>{{ announcement.title }}</h3>
+              </div>
+
+              <div class="item-actions">
+                <button type="button" class="secondary" (click)="startEdit(announcement)">Edit</button>
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="deleteAnnouncement(announcement)"
+                  [disabled]="deletingId() === announcement.id"
+                >
+                  {{ deletingId() === announcement.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </div>
+            </div>
+
+            <p class="item-body">{{ announcement.body }}</p>
+
+            <p class="muted item-meta">
+              Posted {{ announcement.createdOn | date: 'dd MMM yyyy, h:mm a' }}
+              · Target: {{ announcement.targetBranch ?? 'Any branch' }}
+              @if (announcement.targetBatch) {
+                · Batch {{ announcement.targetBatch }}
+              }
+              @if (announcement.expiresOn) {
+                · Expires {{ announcement.expiresOn | date: 'dd MMM yyyy, h:mm a' }}
+              }
+            </p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

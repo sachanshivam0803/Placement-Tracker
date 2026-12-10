@@ -1,0 +1,443 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/admin" class="back-link">← Back to dashboard</a>
+    <p class="eyebrow">Applicants</p>
+    @if (opening(); as current) {
+      <h1>{{ current.jobTitle }}</h1>
+      <p class="page-subtitle">
+        {{ current.companyName }} · {{ current.eligibleBranch }} · CGPA {{ current.minCgpa }}+ ·
+        {{ current.maxBacklogs }} backlog(s) max · Batch {{ current.graduationYear }}
+      </p>
+    } @else {
+      <h1>Applicants</h1>
+      <p class="page-subtitle">Review applicants and move them through the hiring stages.</p>
+    }
+  </div>
+
+  <div class="header-actions">
+    <button
+      type="button"
+      class="secondary"
+      (click)="exportCsv()"
+      [disabled]="loading() || exporting() || applicants().length === 0"
+    >
+      {{ exporting() ? 'Exporting…' : 'Export CSV' }}
+    </button>
+  </div>
+</div>
+
+@if (opening(); as current) {
+  <div class="meta-bar">
+    <span class="meta-item">Deadline: <strong>{{ current.deadline | date: 'dd MMM yyyy, h:mm a' }}</strong></span>
+    <span class="meta-item">Applicants: <strong>{{ applicants().length }}</strong></span>
+  </div>
+}
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (selectedIds().size > 0) {
+  <div class="bulk-bar">
+    <span class="bulk-count">{{ selectedIds().size }} selected</span>
+    <div class="bulk-controls">
+      <label class="bulk-label">
+        Move to
+        <select [ngModel]="bulkStatus()" (ngModelChange)="bulkStatus.set($event)" [disabled]="bulkSaving()">
+          <option value="Shortlisted">Shortlisted</option>
+          <option value="Interview">Interview</option>
+          <option value="Selected">Selected</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </label>
+      <button type="button" (click)="bulkApply()" [disabled]="bulkSaving()">
+        {{ bulkSaving() ? 'Updating…' : 'Apply to selected' }}
+      </button>
+      <button type="button" class="secondary" (click)="clearSelection()" [disabled]="bulkSaving()">
+        Clear
+      </button>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (applicants().length === 0) {
+  <div class="empty-state">No one has applied to this opening yet.</div>
+} @else {
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="check-col">
+              <input
+                type="checkbox"
+                class="row-check"
+                aria-label="Select all applicants that can still change status"
+                [checked]="allSelectableSelected()"
+                [disabled]="selectableApplicants().length === 0"
+                (change)="toggleSelectAll($any($event.target).checked)"
+              />
+            </th>
+            <th>Student</th>
+            <th>Branch</th>
+            <th>CGPA</th>
+            <th>Backlogs</th>
+            <th>Batch</th>
+            <th>Resume</th>
+            <th>Applied</th>
+            <th>Interviews</th>
+            <th>Offer</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (applicant of applicants(); track applicant.applicationId) {
+            <tr>
+              <td class="check-col">
+                <input
+                  type="checkbox"
+                  class="row-check"
+                  [attr.aria-label]="'Select ' + applicant.studentName"
+                  [checked]="isSelected(applicant.applicationId)"
+                  [disabled]="isFinal(applicant.status)"
+                  (change)="toggleSelect(applicant.applicationId, $any($event.target).checked)"
+                />
+              </td>
+              <td>
+                <strong class="student-name">{{ applicant.studentName }}</strong>
+                <span class="muted email">{{ applicant.email }}</span>
+              </td>
+              <td>{{ applicant.branch ?? '—' }}</td>
+              <td>{{ applicant.cgpa ?? '—' }}</td>
+              <td>{{ applicant.backlogCount ?? '—' }}</td>
+              <td>{{ applicant.graduationYear ?? '—' }}</td>
+              <td>
+                @if (applicant.hasResume) {
+                  <button
+                    type="button"
+                    class="secondary resume-btn"
+                    (click)="downloadResume(applicant)"
+                    [disabled]="downloadingId() === applicant.studentId"
+                  >
+                    {{ downloadingId() === applicant.studentId ? 'Downloading…' : 'Download' }}
+                  </button>
+                } @else {
+                  <span class="muted">Not uploaded</span>
+                }
+              </td>
+              <td>{{ applicant.appliedOn | date: 'dd MMM yyyy' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="secondary resume-btn"
+                  (click)="toggleInterviews(applicant.applicationId)"
+                >
+                  {{ applicant.interviews.length }} · Manage
+                </button>
+              </td>
+              <td>
+                <div class="offer-cell">
+                  @if (applicant.offer) {
+                    <span class="badge" [class]="'badge ' + applicant.offer.status.toLowerCase()">
+                      {{ applicant.offer.status }}
+                    </span>
+                  }
+                  <button
+                    type="button"
+                    class="secondary resume-btn"
+                    (click)="toggleOffer(applicant)"
+                    [disabled]="!applicant.offer && applicant.status !== 'Selected'"
+                    [title]="!applicant.offer && applicant.status !== 'Selected' ? 'Mark the student Selected first' : ''"
+                  >
+                    {{ applicant.offer ? 'Manage' : 'Create' }}
+                  </button>
+                </div>
+              </td>
+              <td>
+                <div class="status-cell">
+                  <span class="badge" [class]="'badge ' + applicant.status.toLowerCase()">
+                    {{ applicant.status }}
+                  </span>
+                  <select
+                    [ngModel]="drafts()[applicant.applicationId]"
+                    (ngModelChange)="setDraft(applicant.applicationId, $event)"
+                    [disabled]="isFinal(applicant.status)"
+                  >
+                    @for (status of nextStatuses(applicant.status); track status) {
+                      <option [value]="status">{{ status }}</option>
+                    }
+                  </select>
+                </div>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  (click)="save(applicant.applicationId)"
+                  [disabled]="
+                    isFinal(applicant.status) ||
+                    savingId() === applicant.applicationId ||
+                    drafts()[applicant.applicationId] === applicant.status
+                  "
+                >
+                  {{ savingId() === applicant.applicationId ? 'Saving…' : 'Save' }}
+                </button>
+              </td>
+            </tr>
+
+            @if (expandedId() === applicant.applicationId) {
+              <tr class="interview-row">
+                <td colspan="12">
+                  <div class="interview-panel">
+                    <div class="interview-existing">
+                      <p class="panel-title">Scheduled rounds</p>
+
+                      @if (applicant.interviews.length === 0) {
+                        <p class="muted">No interview rounds scheduled yet.</p>
+                      } @else {
+                        <ul class="interview-list">
+                          @for (interview of applicant.interviews; track interview.id) {
+                            <li>
+                              <div>
+                                <strong>{{ interview.roundName }}</strong>
+                                <span class="badge">{{ interview.mode }}</span>
+                                <span class="muted">
+                                  · {{ interview.scheduledAt | date: 'dd MMM yyyy, h:mm a' }}
+                                </span>
+                                @if (interview.venueOrLink) {
+                                  <span class="muted"> · {{ interview.venueOrLink }}</span>
+                                }
+                                @if (interview.notes) {
+                                  <span class="muted"> · {{ interview.notes }}</span>
+                                }
+                              </div>
+                              <button
+                                type="button"
+                                class="secondary resume-btn"
+                                (click)="deleteInterview(applicant, interview)"
+                                [disabled]="removingInterviewId() === interview.id"
+                              >
+                                {{ removingInterviewId() === interview.id ? 'Removing…' : 'Remove' }}
+                              </button>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </div>
+
+                    <div class="interview-form">
+                      <p class="panel-title">Schedule a round</p>
+
+                      <div class="interview-grid">
+                        <label>
+                          Round
+                          <input
+                            type="text"
+                            [ngModel]="interviewForm().roundName"
+                            (ngModelChange)="setInterviewField('roundName', $event)"
+                            placeholder="Technical"
+                          />
+                        </label>
+
+                        <label>
+                          Date and time
+                          <input
+                            type="datetime-local"
+                            [ngModel]="interviewForm().scheduledAt"
+                            (ngModelChange)="setInterviewField('scheduledAt', $event)"
+                          />
+                        </label>
+
+                        <label>
+                          Mode
+                          <select
+                            [ngModel]="interviewForm().mode"
+                            (ngModelChange)="setInterviewField('mode', $event)"
+                          >
+                            <option value="Online">Online</option>
+                            <option value="On-campus">On-campus</option>
+                          </select>
+                        </label>
+
+                        <label>
+                          Meeting link or venue
+                          <input
+                            type="text"
+                            [ngModel]="interviewForm().venueOrLink"
+                            (ngModelChange)="setInterviewField('venueOrLink', $event)"
+                            placeholder="Link or room number"
+                          />
+                        </label>
+
+                        <label class="full">
+                          Notes
+                          <input
+                            type="text"
+                            [ngModel]="interviewForm().notes"
+                            (ngModelChange)="setInterviewField('notes', $event)"
+                            placeholder="What to prepare"
+                          />
+                        </label>
+                      </div>
+
+                      <button type="button" (click)="scheduleInterview(applicant)" [disabled]="scheduling()">
+                        {{ scheduling() ? 'Scheduling…' : 'Schedule interview' }}
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+
+            @if (offerExpandedId() === applicant.applicationId) {
+              <tr class="interview-row">
+                <td colspan="12">
+                  <div class="interview-panel">
+                    <div class="interview-existing">
+                      <p class="panel-title">Offer details</p>
+
+                      @if (applicant.offer; as offer) {
+                        <div class="offer-summary">
+                          <span class="badge" [class]="'badge ' + offer.status.toLowerCase()">
+                            {{ offer.status }}
+                          </span>
+                          <p><strong>{{ offer.package }} LPA</strong> · {{ offer.role }}</p>
+                          <p class="muted">{{ offer.location }} · Joining {{ offer.joiningDate | date: 'dd MMM yyyy' }}</p>
+                          <p class="muted">Respond by {{ offer.responseDeadline | date: 'dd MMM yyyy, h:mm a' }}</p>
+                          @if (offer.respondedOn) {
+                            <p class="muted">Responded on {{ offer.respondedOn | date: 'dd MMM yyyy, h:mm a' }}</p>
+                          }
+                          <div class="offer-letter-row">
+                            @if (offer.hasLetter) {
+                              <button
+                                type="button"
+                                class="secondary resume-btn"
+                                (click)="downloadOfferLetter(offer)"
+                                [disabled]="downloadingOfferId() === offer.id"
+                              >
+                                {{ downloadingOfferId() === offer.id ? 'Downloading…' : 'Download letter' }}
+                              </button>
+                            } @else {
+                              <span class="muted">No offer letter attached.</span>
+                            }
+                          </div>
+                          @if (offer.status !== 'Pending') {
+                            <p class="muted">The student has responded, so this offer can no longer be edited.</p>
+                          }
+                        </div>
+                      } @else {
+                        <p class="muted">
+                          No offer created yet. Mark the student as Selected, then save the offer details.
+                        </p>
+                      }
+                    </div>
+
+                    <div class="interview-form">
+                      <p class="panel-title">{{ applicant.offer ? 'Edit offer' : 'Create offer' }}</p>
+
+                      <div class="interview-grid">
+                        <label>
+                          Package (LPA)
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.1"
+                            [ngModel]="offerForm().package"
+                            (ngModelChange)="setOfferField('package', $event)"
+                            [disabled]="!!applicant.offer && applicant.offer.status !== 'Pending'"
+                          />
+                        </label>
+
+                        <label>
+                          Role
+                          <input
+                            type="text"
+                            [ngModel]="offerForm().role"
+                            (ngModelChange)="setOfferField('role', $event)"
+                            [disabled]="!!applicant.offer && applicant.offer.status !== 'Pending'"
+                            placeholder="Software Engineer"
+                          />
+                        </label>
+
+                        <label>
+                          Location
+                          <input
+                            type="text"
+                            [ngModel]="offerForm().location"
+                            (ngModelChange)="setOfferField('location', $event)"
+                            [disabled]="!!applicant.offer && applicant.offer.status !== 'Pending'"
+                            placeholder="Bengaluru"
+                          />
+                        </label>
+
+                        <label>
+                          Joining date
+                          <input
+                            type="datetime-local"
+                            [ngModel]="offerForm().joiningDate"
+                            (ngModelChange)="setOfferField('joiningDate', $event)"
+                            [disabled]="!!applicant.offer && applicant.offer.status !== 'Pending'"
+                          />
+                        </label>
+
+                        <label class="full">
+                          Response deadline
+                          <input
+                            type="datetime-local"
+                            [ngModel]="offerForm().responseDeadline"
+                            (ngModelChange)="setOfferField('responseDeadline', $event)"
+                            [disabled]="!!applicant.offer && applicant.offer.status !== 'Pending'"
+                          />
+                        </label>
+                      </div>
+
+                      <label>
+                        Offer letter (PDF, optional)
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          (change)="onOfferLetterSelected($event)"
+                          [disabled]="!!applicant.offer && applicant.offer.status !== 'Pending'"
+                        />
+                        <span class="help">PDF only, maximum 5 MB.</span>
+                        @if (pendingOfferLetter; as file) {
+                          <span class="help">Selected: {{ file.name }}</span>
+                        }
+                      </label>
+
+                      <button
+                        type="button"
+                        (click)="saveOffer(applicant)"
+                        [disabled]="
+                          savingOffer() ||
+                          uploadingOfferId() !== null ||
+                          (!!applicant.offer && applicant.offer.status !== 'Pending')
+                        "
+                      >
+                        {{
+                          savingOffer()
+                            ? 'Saving…'
+                            : (pendingOfferLetter ? 'Save and upload letter' : 'Save offer')
+                        }}
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted table-note">
+    Status moves forward only: Applied → Shortlisted/Interview → Selected/Rejected.
+    Scheduling an interview for an Applied or Shortlisted student moves them to Interview.
+  </p>
+}

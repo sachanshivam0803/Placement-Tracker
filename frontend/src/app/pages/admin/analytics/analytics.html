@@ -1,0 +1,146 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Admin workspace</p>
+    <h1>Placement analytics</h1>
+    <p class="page-subtitle">
+      Placement rate, hiring funnel, offers by branch and company, and weekly application volume.
+      Placement rate counts students who accepted an offer.
+    </p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary-link" routerLink="/admin">Back to dashboard</a>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (analytics(); as stats) {
+  <div class="stats analytics-stats">
+    <div class="stat">
+      <span class="stat-label">Students</span>
+      <span class="stat-value">{{ stats.totalStudents }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Openings</span>
+      <span class="stat-value">{{ stats.totalOpenings }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Applications</span>
+      <span class="stat-value">{{ stats.totalApplications }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Placed students</span>
+      <span class="stat-value">{{ stats.selectedStudents }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Pending offers</span>
+      <span class="stat-value">{{ stats.pendingOffers }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Accepted offers</span>
+      <span class="stat-value">{{ stats.acceptedOffers }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Declined offers</span>
+      <span class="stat-value">{{ stats.declinedOffers }}</span>
+    </div>
+    <div class="stat highlight">
+      <span class="stat-label">Placement rate</span>
+      <span class="stat-value">{{ stats.placementRate }}%</span>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <section class="card chart-card">
+      <h2>Hiring funnel</h2>
+      <p class="muted chart-subtitle">Applications that ever reached each stage.</p>
+
+      <div class="bar-list">
+        @for (stage of stats.funnel; track stage.stage) {
+          <div class="bar-row">
+            <span class="bar-label">{{ stage.stage }}</span>
+            <span class="bar-track">
+              <span
+                class="bar-fill funnel"
+                [style.width.%]="barWidth(stage.count, maxFunnel())"
+              ></span>
+            </span>
+            <span class="bar-value">{{ stage.count }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <h2>Offers by branch</h2>
+      <p class="muted chart-subtitle">Offers grouped by the student's branch.</p>
+
+      @if (stats.offersByBranch.length === 0) {
+        <p class="muted">No offers recorded yet.</p>
+      } @else {
+        <div class="bar-list">
+          @for (branch of stats.offersByBranch; track branch.branch) {
+            <div class="bar-row">
+              <span class="bar-label">{{ branch.branch }}</span>
+              <span class="bar-track">
+                <span
+                  class="bar-fill branch"
+                  [style.width.%]="barWidth(branch.count, maxBranch())"
+                ></span>
+              </span>
+              <span class="bar-value">{{ branch.count }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card chart-card">
+      <h2>Offers by company</h2>
+      <p class="muted chart-subtitle">How many offers each company made.</p>
+
+      @if (stats.offersByCompany.length === 0) {
+        <p class="muted">No offers recorded yet.</p>
+      } @else {
+        <div class="bar-list">
+          @for (company of stats.offersByCompany; track company.company) {
+            <div class="bar-row">
+              <span class="bar-label">{{ company.company }}</span>
+              <span class="bar-track">
+                <span
+                  class="bar-fill company"
+                  [style.width.%]="barWidth(company.count, maxCompany())"
+                ></span>
+              </span>
+              <span class="bar-value">{{ company.count }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card chart-card">
+      <h2>Applications per week</h2>
+      <p class="muted chart-subtitle">Last 8 weeks, starting Monday.</p>
+
+      <div class="week-chart">
+        @for (week of stats.applicationsPerWeek; track week.weekStart) {
+          <div class="week-column">
+            <span class="week-count">{{ week.count }}</span>
+            <span class="week-bar-track">
+              <span
+                class="week-bar"
+                [style.height.%]="barHeight(week.count, maxWeek())"
+              ></span>
+            </span>
+            <span class="week-label">{{ week.weekStart | date: 'dd MMM' }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

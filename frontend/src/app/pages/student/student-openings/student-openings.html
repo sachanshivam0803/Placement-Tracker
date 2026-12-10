@@ -1,0 +1,185 @@
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Student workspace</p>
+    <h1>Openings</h1>
+    <p class="page-subtitle">
+      See what you qualify for, understand every eligibility rule, and apply before the deadline.
+    </p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary-link" routerLink="/student/applications">My applications</a>
+    <a class="btn-secondary-link" routerLink="/student/profile">My profile</a>
+  </div>
+</div>
+
+@if (notice()) {
+  <p class="ok">{{ notice() }}</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loaded()) {
+  <div class="summary">
+    <div class="summary-card">
+      <span class="summary-label">Applications</span>
+      <span class="summary-value">{{ summary().applications }}</span>
+      <span class="summary-note">Total submitted</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Shortlisted</span>
+      <span class="summary-value">{{ summary().shortlisted }}</span>
+      <span class="summary-note">In progress</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Selected</span>
+      <span class="summary-value">{{ summary().selected }}</span>
+      <span class="summary-note">Offers received</span>
+    </div>
+    <div class="summary-card accent">
+      <span class="summary-label">Open to apply</span>
+      <span class="summary-value">{{ summary().canApply }}</span>
+      <span class="summary-note">Eligible right now</span>
+    </div>
+    <div class="summary-card wide">
+      <span class="summary-label">Next deadline</span>
+      @if (summary().nextDeadline; as next) {
+        <span class="summary-value small">{{ next.companyName }} · {{ next.jobTitle }}</span>
+        <span class="summary-note">
+          {{ next.deadline | date: 'dd MMM yyyy, h:mm a' }} · {{ daysLeft(next) }} day{{ daysLeft(next) === 1 ? '' : 's' }} left
+        </span>
+      } @else {
+        <span class="summary-value small">No upcoming deadline</span>
+        <span class="summary-note">You're caught up for now.</span>
+      }
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading openings…</p>
+} @else if (openings().length === 0) {
+  <div class="empty-state">No openings posted yet. Check back soon.</div>
+} @else {
+  <div class="card filters-card">
+    <div class="filters">
+      <label class="search">
+        Search
+        <input
+          type="search"
+          name="search"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          placeholder="Company, role or description"
+        />
+      </label>
+
+      <label class="branch">
+        Branch
+        <select name="branch" [ngModel]="branchFilter()" (ngModelChange)="branchFilter.set($event)">
+          @for (branch of branchOptions(); track branch) {
+            <option [value]="branch">{{ branch }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="check">
+        <input
+          type="checkbox"
+          name="onlyEligible"
+          [ngModel]="onlyEligible()"
+          (ngModelChange)="onlyEligible.set($event)"
+        />
+        Only show eligible
+      </label>
+    </div>
+    <p class="muted result-count">Showing {{ filteredOpenings().length }} of {{ openings().length }} openings</p>
+  </div>
+
+  @if (filteredOpenings().length === 0) {
+    <div class="empty-state">No openings match your filters.</div>
+  } @else {
+    <div class="openings-list">
+      @for (opening of filteredOpenings(); track opening.id) {
+        <article class="card opening">
+          <div class="opening-head">
+            <div>
+              <p class="company">{{ opening.companyName }}</p>
+              <h2>
+                <a class="opening-title-link" [routerLink]="['/student/openings', opening.id]">
+                  {{ opening.jobTitle }}
+                </a>
+              </h2>
+            </div>
+
+            <div class="head-right">
+              @if (appliedOpeningIds().has(opening.id)) {
+                <span class="badge applied">Applied</span>
+              }
+              @if (opening.isClosed) {
+                <span class="badge closed">Closed</span>
+              } @else if (isClosed(opening)) {
+                <span class="badge closed">Deadline passed</span>
+              } @else {
+                <span class="badge open">Open</span>
+              }
+            </div>
+          </div>
+
+          <p class="description">{{ opening.description }}</p>
+
+          <div class="meta-pills">
+            <span class="pill">Branch: {{ opening.eligibleBranch }}</span>
+            <span class="pill">CGPA {{ opening.minCgpa }}+</span>
+            <span class="pill">Max backlogs {{ opening.maxBacklogs }}</span>
+            <span class="pill">Batch {{ opening.graduationYear }}</span>
+            @if (opening.hasDocument) {
+              <span class="pill">Company PDF</span>
+            }
+            <span class="pill" [class.pill-warn]="!isClosed(opening) && daysLeft(opening) <= 3">
+              Deadline {{ opening.deadline | date: 'dd MMM yyyy, h:mm a' }}
+              @if (!isClosed(opening)) {
+                <span>· {{ daysLeft(opening) }} day{{ daysLeft(opening) === 1 ? '' : 's' }} left</span>
+              }
+            </span>
+          </div>
+
+          @if (eligibility()[opening.id]; as check) {
+            @if (check.eligible) {
+              <div class="eligibility eligible">
+                <strong>You are eligible for this opening.</strong>
+                <p class="muted">Your profile meets the branch, CGPA, backlog, batch, and deadline rules.</p>
+              </div>
+            } @else {
+              <div class="eligibility not-eligible">
+                <strong>Not eligible yet</strong>
+                <ul>
+                  @for (reason of check.reasons; track reason) {
+                    <li>{{ reason }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <div class="actions">
+              @if (appliedOpeningIds().has(opening.id)) {
+                <span class="muted applied-note">You have already applied to this opening.</span>
+              } @else if (isClosed(opening)) {
+                <button type="button" disabled>Applications closed</button>
+              } @else if (check.eligible) {
+                <button type="button" (click)="apply(opening.id)" [disabled]="applyingId() === opening.id">
+                  {{ applyingId() === opening.id ? 'Applying…' : 'Apply now' }}
+                </button>
+              } @else {
+                <button type="button" class="secondary" disabled>Not eligible</button>
+              }
+
+              <a class="details-link" [routerLink]="['/student/openings', opening.id]">View details</a>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+}
