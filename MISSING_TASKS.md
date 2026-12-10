@@ -63,7 +63,7 @@ cancelled. Run `git remote -v` to check the URL, and `git push -u origin main` a
 **Effort:** about 1–2 hours.
 
 - [x] 2.1 Create `.github/workflows/ci.yml`.
-- [x] 2.2 Backend job: checkout, set up .NET 8, `dotnet restore`, `dotnet build --no-restore`.
+- [x] 2.2 Backend job: checkout, set up .NET, `dotnet restore`, `dotnet build --no-restore`. (Now .NET 10 LTS.)
 - [x] 2.3 Frontend job: checkout, set up Node 22, `npm ci`, `npm run build` in `frontend/` (uses Node 22 because Angular 22 requires it).
 - [x] 2.4 Run the workflow on pushes and pull requests to `main`.
 - [ ] 2.5 Push and confirm both jobs are green.

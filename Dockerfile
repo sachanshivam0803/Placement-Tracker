@@ -10,7 +10,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---------- 2. Publish the API ----------
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS backend
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
 WORKDIR /src
 COPY backend/PlacementTracker.Api/PlacementTracker.Api.csproj backend/PlacementTracker.Api/
 RUN dotnet restore backend/PlacementTracker.Api/PlacementTracker.Api.csproj
@@ -19,7 +19,7 @@ RUN dotnet publish backend/PlacementTracker.Api/PlacementTracker.Api.csproj \
     -c Release -o /app/publish /p:UseAppHost=false
 
 # ---------- 3. Runtime image ----------
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=backend /app/publish ./
 COPY --from=frontend /src/frontend/dist/frontend/browser ./wwwroot

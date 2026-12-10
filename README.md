@@ -6,7 +6,7 @@ Admins (placement officers) post internship and placement openings. Students app
 student sees **exactly why they are or are not eligible** before applying. Applications move
 through a tracked hiring pipeline, ending with an offer the student can accept or decline.
 
-**Stack:** Angular 22 · ASP.NET Core 8 Web API · Entity Framework Core 8 · SQL Server (LocalDB locally, hosted in deployment)
+**Stack:** Angular 22 · ASP.NET Core 10 Web API · Entity Framework Core 10 · SQL Server (LocalDB locally, hosted in deployment)
 
 ## Contents
 
@@ -116,11 +116,11 @@ Admin posts an opening
 | Layer | Technology |
 |---|---|
 | Frontend | Angular 22.3 (standalone components, signals), TypeScript 6, plain CSS |
-| Backend | ASP.NET Core 8 Web API, C# 12, Entity Framework Core 8.0.11 |
+| Backend | ASP.NET Core 10 Web API, C# 14, Entity Framework Core 10.0.16 |
 | Database | SQL Server Express LocalDB locally; hosted SQL Server (Azure SQL, Somee, ...) on Render |
 | Authentication | `PasswordHasher<User>` for passwords + JWT bearer tokens for requests |
 | API docs | Swagger / OpenAPI (Development only) |
-| Tooling | .NET 8 SDK 8.0.428, Node.js and npm, EF Core CLI 8.0.11 (local tool) |
+| Tooling | .NET 10 SDK 10.0.405 (LTS), Node.js and npm, EF Core CLI 10.0.16 (local tool) |
 
 ## How the pieces fit together
 
@@ -151,7 +151,7 @@ otherwise.
 
 ### Prerequisites
 
-- .NET 8 SDK (the repository pins `8.0.428` in `global.json` with `rollForward: latestFeature`)
+- .NET 10 SDK (the repository pins `10.0.405` in `global.json` with `rollForward: latestFeature`)
 - SQL Server Express LocalDB
 - Node.js 22 LTS or newer and npm
 - EF Core CLI as a local tool (already listed in `.config/dotnet-tools.json`)
