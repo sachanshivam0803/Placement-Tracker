@@ -104,20 +104,6 @@
   font-size: 0.92rem;
 }
 
-.demo-note {
-  margin: 18px 0 0;
-  padding: 10px 12px;
-  background: #f8fafc;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
-.demo-note code {
-  color: var(--text);
-}
-
 @media (max-width: 900px) {
   .auth-layout {
     grid-template-columns: 1fr;
