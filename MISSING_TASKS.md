@@ -18,11 +18,11 @@ Legend: `[ ]` todo · `[x]` done
 **Why:** The evaluation gives points for Git/Docker/CI/CD, and the project currently has no `.git` folder.
 **Effort:** about 1 hour.
 
-- [ ] 1.1 Run `git init` in the project root.
-- [ ] 1.2 Confirm `.gitignore` excludes `bin/`, `obj/`, `node_modules/`, `dist/`, `.angular/`, `uploads/` and `*.log`.
-- [ ] 1.3 Stage the source and docs with `git add .`.
-- [ ] 1.4 Check `git status` and `git diff --cached --stat`; make sure no build output, uploads, secrets or large files are staged.
-- [ ] 1.5 Create the first commit: `git commit -m "Initial commit: placement tracker"`.
+- [x] 1.1 Run `git init` in the project root. (Initialized on branch `main`.)
+- [x] 1.2 Confirm `.gitignore` excludes `bin/`, `obj/`, `node_modules/`, `dist/`, `.angular/`, `uploads/` and `*.log`. (Also added `.publish/`, `TestResults/`, `*.trx`, `coverage/` and `.vscode/settings.json`.)
+- [x] 1.3 Stage the source and docs with `git add .`. (167 files.)
+- [x] 1.4 Check `git status` and `git diff --cached --stat`; make sure no build output, uploads, secrets or large files are staged. (Verified with `git check-ignore`; no build output, uploads or secrets staged.)
+- [x] 1.5 Create the first commit: `git commit -m "Initial commit: placement tracker"`. (Commit `4c47ee1`.)
 - [ ] 1.6 Create an empty GitHub repository, add it as `origin`, and push `main`.
 - [ ] 1.7 Add a short **Repository** link/section to `README.md`.
 
