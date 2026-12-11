@@ -23,37 +23,30 @@ Legend: `[ ]` todo · `[x]` done
 - [x] 1.3 Stage the source and docs with `git add .`. (167 files.)
 - [x] 1.4 Check `git status` and `git diff --cached --stat`; make sure no build output, uploads, secrets or large files are staged. (Verified with `git check-ignore`; no build output, uploads or secrets staged.)
 - [x] 1.5 Create the first commit: `git commit -m "Initial commit: placement tracker"`. (Commit `4c47ee1`.)
-- [ ] 1.6 Create an empty GitHub repository, add it as `origin`, and push `main`.
-- [ ] 1.7 Add a short **Repository** link/section to `README.md`.
+- [x] 1.6 Create an empty GitHub repository, add it as `origin`, and push `main`. (Pushed commit `3f871d5` to `sachanshivam0803/Placement-Tracker`, branch `main`.)
+- [x] 1.7 Add a short **Repository** link/section to `README.md`. (Repo link added; badge added in 2.6.)
 
 **Done when:** GitHub shows the source and commit history, and `uploads/`, `node_modules/`, `bin/` and `obj/` are absent from the repository.
 
-### When you're ready to push
+### Pushed
 
-The local repository is finished: branch `main`, two commits, 167 tracked files, clean working tree.
-`uploads/`, `node_modules/`, `dist/`, `.angular/`, `bin/` and `obj/` are confirmed ignored, and no secrets are committed.
-Only the GitHub side is left, so run these commands from the project root in a VS Code terminal:
+The project is on GitHub at **https://github.com/sachanshivam0803/Placement-Tracker** (private repository,
+branch `main`). The first push was commit `3f871d5`; Actions run
+[48749925426](https://github.com/sachanshivam0803/Placement-Tracker/actions/runs/48749925426) passed both
+jobs (`Backend build and tests`, `Frontend build`).
+
+For later changes:
 
 ```powershell
-# 1. Create an empty repo at https://github.com/new
-#    - name: placement-tracker
-#    - visibility: Public
-#    - do NOT add a README, .gitignore or licence (this project already has them)
-
-# 2. Point this project at it (replace YOUR-USERNAME)
-git remote add origin https://github.com/YOUR-USERNAME/placement-tracker.git
-
-# 3. Push the history
-git push -u origin main
+git add .
+git commit -m "your message"
+git push
 ```
 
-Windows will open a browser window the first time and ask you to sign in to GitHub.
-When the push finishes, open the **Actions** tab: the `CI` workflow should start on its own and both jobs
-(`Backend build and tests`, `Frontend build`) should turn green in about 3-5 minutes.
-Then replace `YOUR-USERNAME` in steps 1.6 and 1.7 above, add the badge from 2.6, and tick both.
+The workflow starts on its own after each push; check the **Actions** tab.
 
-If the push is rejected with "repository not found", the remote URL has a typo, or the browser sign-in was
-cancelled. Run `git remote -v` to check the URL, and `git push -u origin main` again.
+If you want the badge and repository link to be visible to examiners, make the repository public from
+**Settings -> General -> Danger Zone -> Change visibility -> Public**.
 
 ---
 
@@ -66,8 +59,8 @@ cancelled. Run `git remote -v` to check the URL, and `git push -u origin main` a
 - [x] 2.2 Backend job: checkout, set up .NET, `dotnet restore`, `dotnet build --no-restore`. (Now .NET 10 LTS.)
 - [x] 2.3 Frontend job: checkout, set up Node 22, `npm ci`, `npm run build` in `frontend/` (uses Node 22 because Angular 22 requires it).
 - [x] 2.4 Run the workflow on pushes and pull requests to `main`.
-- [ ] 2.5 Push and confirm both jobs are green.
-- [ ] 2.6 Add the CI status badge to `README.md`.
+- [x] 2.5 Push and confirm both jobs are green. (Run [48749925426](https://github.com/sachanshivam0803/Placement-Tracker/actions/runs/48749925426): both jobs succeeded.)
+- [x] 2.6 Add the CI status badge to `README.md`. (Badge links to `ci.yml` on `main`.)
 
 **Done when:** A fresh push runs both jobs successfully on GitHub Actions.
 
@@ -110,7 +103,7 @@ cancelled. Run `git remote -v` to check the URL, and `git push -u origin main` a
 - [x] 4.9 Add a global exception handler with logging and consistent error responses.
 - [x] 4.10 Make CORS origins configurable per environment.
 - [x] 4.11 Add security tests: 401 without credentials, 403 for wrong role, impersonation attempt rejected.
-- [ ] 4.12 Re-run the full test suite and CI. (53 tests pass locally; CI runs after the first push.)
+- [x] 4.12 Re-run the full test suite and CI. (53 tests pass locally; CI run [48749925426](https://github.com/sachanshivam0803/Placement-Tracker/actions/runs/48749925426) is green.)
 
 **Done when:** No endpoint reads `X-User-Id`; unauthenticated calls return 401; wrong-role calls return 403; CI is green.
 

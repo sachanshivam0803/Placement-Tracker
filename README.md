@@ -1,5 +1,7 @@
 # Placement & Internship Tracker
 
+[![CI](https://github.com/sachanshivam0803/Placement-Tracker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sachanshivam0803/Placement-Tracker/actions/workflows/ci.yml)
+
 A full-stack placement portal built for a 15-hour hackathon.
 
 Admins (placement officers) post internship and placement openings. Students apply, and each
@@ -11,6 +13,7 @@ through a tracked hiring pipeline, ending with an offer the student can accept o
 ## Contents
 
 - [Overview](#overview)
+- [Repository](#repository)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [How the pieces fit together](#how-the-pieces-fit-together)
@@ -46,6 +49,13 @@ Admin posts an opening
   -> Student accepts or declines
   -> Analytics counts accepted offers as placements
 ```
+
+## Repository
+
+Source, commit history and CI runs: **[github.com/sachanshivam0803/Placement-Tracker](https://github.com/sachanshivam0803/Placement-Tracker)**
+
+The `CI` workflow builds the API, runs the 53 integration tests and builds the Angular app on every
+push to `main`. The badge at the top links to the latest run.
 
 ## Features
 
@@ -731,8 +741,8 @@ Docker is optional for local development: `dotnet run` and `npm start` still wor
 The root `Dockerfile` is what Render builds. It has three stages:
 
 1. `node:22` builds the Angular app.
-2. `dotnet/sdk:8.0` publishes the API in Release mode.
-3. `dotnet/aspnet:8.0` runs the API and serves the Angular files from `wwwroot`.
+2. `dotnet/sdk:10.0` publishes the API in Release mode.
+3. `dotnet/aspnet:10.0` runs the API and serves the Angular files from `wwwroot`.
 
 To build the image locally (requires Docker Desktop):
 
@@ -749,5 +759,6 @@ docker run --rm -p 5193:10000 `
 LocalDB cannot be reached from a Linux container, so use a hosted SQL Server connection string for
 this check. The [Deploy to Render](#deploy-to-render) section shows the same steps without Docker.
 
-`.github/workflows/ci.yml` builds and tests the backend and builds the frontend on every push. It
-starts running once the repository is on GitHub.
+`.github/workflows/ci.yml` builds and tests the backend and builds the frontend on every push to
+`main`; the [latest run](https://github.com/sachanshivam0803/Placement-Tracker/actions/workflows/ci.yml)
+is green.
