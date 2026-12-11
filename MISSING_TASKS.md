@@ -116,7 +116,7 @@ If you want the badge and repository link to be visible to examiners, make the r
 **Effort:** about 1–3 days.
 
 - [x] 5.1 Choose the target: Render + Supabase (PostgreSQL) with one Docker web service.
-- [x] 5.2 Replace the local database with hosted PostgreSQL; keep the connection string in environment variables. (Backend switched to Npgsql; the Supabase project is created by following the README steps.)
+- [x] 5.2 Replace the local SQL Server database with PostgreSQL (Supabase in deployment); keep the connection string in environment variables. (Backend switched to Npgsql; the Supabase project is created by following the README steps.)
 - [x] 5.3 Move the API base URL out of `frontend/src/app/core/api.ts` into an Angular environment file or runtime configuration.
 - [x] 5.4 Configure CORS for the deployed frontend origin. (Production is same-origin; CORS stays configurable for a split deployment.)
 - [x] 5.5 Apply EF Core migrations during deployment (or a controlled startup step).
