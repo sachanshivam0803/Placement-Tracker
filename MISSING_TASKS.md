@@ -111,16 +111,16 @@ If you want the badge and repository link to be visible to examiners, make the r
 
 ## Phase 5 — Deploy the application
 
-**Why:** The app currently runs only locally. LocalDB, the hardcoded API URL and localhost CORS block a real deployment.
-**Target chosen:** Render (one Docker service that serves the Angular app and the API). Render does not host SQL Server, so a hosted SQL Server is still required.
+**Why:** The app currently runs only locally. A local database, the hardcoded API URL and localhost CORS block a real deployment.
+**Target chosen:** Render (one Docker service that serves the Angular app and the API) + Supabase (free PostgreSQL database).
 **Effort:** about 1–3 days.
 
-- [x] 5.1 Choose the target: Azure App Service + Azure SQL + Azure Static Web Apps (recommended) or another host. (Chosen: Render + hosted SQL Server.)
-- [ ] 5.2 Replace LocalDB with hosted SQL Server/Azure SQL; keep the connection string in environment variables. (Supported via `ConnectionStrings__Default`; a database still has to be created.)
+- [x] 5.1 Choose the target: Render + Supabase (PostgreSQL) with one Docker web service.
+- [x] 5.2 Replace the local database with hosted PostgreSQL; keep the connection string in environment variables. (Backend switched to Npgsql; the Supabase project is created by following the README steps.)
 - [x] 5.3 Move the API base URL out of `frontend/src/app/core/api.ts` into an Angular environment file or runtime configuration.
 - [x] 5.4 Configure CORS for the deployed frontend origin. (Production is same-origin; CORS stays configurable for a split deployment.)
 - [x] 5.5 Apply EF Core migrations during deployment (or a controlled startup step).
-- [x] 5.6 Move uploads to persistent storage (Azure Blob or a mounted volume). (Supports `Storage__UploadsPath`; attach a Render disk to use it.)
+- [x] 5.6 Move uploads to persistent storage (object storage or a mounted volume). (Supports `Storage__UploadsPath`; attach a Render disk to use it.)
 - [x] 5.7 Build Angular with `npm run build`; configure SPA fallback to `index.html`.
 - [x] 5.8 Publish the API with `dotnet publish -c Release`.
 - [x] 5.9 Set the admin seed password through environment variables and change it immediately.
@@ -136,7 +136,7 @@ If you want the badge and repository link to be visible to examiners, make the r
 **Why:** Documentation is already strong; this fills the Agile/Scrum and presentation gaps.
 **Effort:** about half a day to one day.
 
-- [ ] 6.1 Add an architecture diagram: Angular → API → EF Core → SQL Server, including auth and file storage.
+- [ ] 6.1 Add an architecture diagram: Angular → API → EF Core → PostgreSQL, including auth and file storage.
 - [ ] 6.2 Add a `docs/` folder with setup, architecture, API summary and security notes.
 - [ ] 6.3 Add a retrospective product backlog and 2–3 short sprint summaries (planned vs done).
 - [ ] 6.4 Add a contribution matrix: team member → area → evidence.
@@ -157,11 +157,11 @@ Only do this if your checklist explicitly requires Docker. Git + CI already sati
 
 - [ ] 7.1 Add a `Dockerfile` for the API.
 - [ ] 7.2 Add a frontend build + nginx image.
-- [ ] 7.3 Add `docker-compose.yml` with API, frontend and SQL Server.
-- [ ] 7.4 Replace LocalDB with the SQL Server container connection string.
+- [ ] 7.3 Add `docker-compose.yml` with API, frontend and PostgreSQL.
+- [ ] 7.4 Point the API at the PostgreSQL container connection string.
 - [ ] 7.5 Document `docker compose up` without replacing the local run instructions.
 
-**Done when:** `docker compose up` runs the complete stack with a persistent SQL Server container.
+**Done when:** `docker compose up` runs the complete stack with a persistent PostgreSQL container.
 
 ---
 

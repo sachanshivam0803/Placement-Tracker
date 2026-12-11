@@ -41,7 +41,7 @@ public class AppDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
-        // CGPA is a decimal: give it a fixed precision for SQL Server
+        // CGPA is a decimal: give it a fixed precision (numeric(4,2) in PostgreSQL)
         modelBuilder.Entity<User>()
             .Property(u => u.Cgpa)
             .HasPrecision(4, 2);

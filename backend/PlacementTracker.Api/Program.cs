@@ -24,9 +24,31 @@ if (!string.IsNullOrWhiteSpace(port))
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
 
-// Register the database context. The connection string lives in appsettings.json.
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+// Register the database context (PostgreSQL, as hosted by Supabase).
+// The connection string is never committed: use user-secrets locally and the
+// ConnectionStrings__Default environment variable on Render.
+var connectionString = builder.Configuration.GetConnectionString("Default");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    if (builder.Environment.IsEnvironment("Testing"))
+    {
+        // The test factory replaces this registration with SQLite, so the value
+        // only has to be syntactically valid.
+        connectionString =
+            "Host=localhost;Port=5432;Database=placement_tracker_tests;Username=postgres;Password=postgres";
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "No database connection string. Set ConnectionStrings:Default in user-secrets " +
+            "(dotnet user-secrets set \"ConnectionStrings:Default\" \"...\") or the " +
+            "ConnectionStrings__Default environment variable. For Supabase, copy the " +
+            "Session pooler string from Project -> Connect.");
+    }
+}
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
 // Used to hash and verify passwords (built into ASP.NET Core)
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -171,8 +193,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
     // Apply pending migrations on startup. Tests use SQLite with EnsureCreated,
-    // so this only runs for the real SQL Server database.
-    if (db.Database.IsSqlServer())
+    // so this only runs for the real PostgreSQL database.
+    if (db.Database.IsNpgsql())
     {
         await db.Database.MigrateAsync();
     }

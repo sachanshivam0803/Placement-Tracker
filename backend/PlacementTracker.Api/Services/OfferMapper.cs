@@ -19,7 +19,7 @@ public static class OfferMapper
             Role = offer.Role,
             Location = offer.Location,
 
-            // SQL Server does not remember DateTimeKind, so mark these as UTC
+            // The database stores UTC, so mark these as UTC
             JoiningDate = ToUtc(offer.JoiningDate),
             ResponseDeadline = ToUtc(offer.ResponseDeadline),
             Status = offer.Status,

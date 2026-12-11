@@ -8,7 +8,7 @@ Admins (placement officers) post internship and placement openings. Students app
 student sees **exactly why they are or are not eligible** before applying. Applications move
 through a tracked hiring pipeline, ending with an offer the student can accept or decline.
 
-**Stack:** Angular 22 · ASP.NET Core 10 Web API · Entity Framework Core 10 · SQL Server (LocalDB locally, hosted in deployment)
+**Stack:** Angular 22 · ASP.NET Core 10 Web API · Entity Framework Core 10 · PostgreSQL (Supabase in deployment)
 
 ## Contents
 
@@ -127,7 +127,7 @@ push to `main`. The badge at the top links to the latest run.
 |---|---|
 | Frontend | Angular 22.3 (standalone components, signals), TypeScript 6, plain CSS |
 | Backend | ASP.NET Core 10 Web API, C# 14, Entity Framework Core 10.0.16 |
-| Database | SQL Server Express LocalDB locally; hosted SQL Server (Azure SQL, Somee, ...) on Render |
+| Database | PostgreSQL (Supabase free tier); in-memory SQLite for the automated tests |
 | Authentication | `PasswordHasher<User>` for passwords + JWT bearer tokens for requests |
 | API docs | Swagger / OpenAPI (Development only) |
 | Tooling | .NET 10 SDK 10.0.405 (LTS), Node.js and npm, EF Core CLI 10.0.16 (local tool) |
@@ -143,7 +143,7 @@ ASP.NET Core Web API (http://localhost:5193)
         |
         |  Entity Framework Core
         v
-SQL Server LocalDB  ->  PlacementTrackerDb
+PostgreSQL (Supabase)  ->  database "postgres"
 ```
 
 - The frontend is a separate Angular app and calls the API directly.
@@ -162,46 +162,62 @@ otherwise.
 ### Prerequisites
 
 - .NET 10 SDK (the repository pins `10.0.405` in `global.json` with `rollForward: latestFeature`)
-- SQL Server Express LocalDB
 - Node.js 22 LTS or newer and npm
+- A PostgreSQL database. The no-install option is a free [Supabase](https://supabase.com) project;
+  local PostgreSQL 17 works too
 - EF Core CLI as a local tool (already listed in `.config/dotnet-tools.json`)
 
-Check the SDK and LocalDB:
+Check the SDK:
 
 ```powershell
 dotnet --version
-sqllocaldb info MSSQLLocalDB
 ```
 
-### 1. Create or update the database
+### 1. Connect to PostgreSQL
+
+The tables are created automatically: on startup the API applies the EF Core migration
+`20261211091018_InitialCreate`, which covers every table. You only need a connection string, set in
+the next step.
+
+For Supabase, open **Project → Connect → Session pooler** and copy the string. It looks like this:
+
+```
+postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres
+```
+
+The API needs Npgsql key/value form instead of the `postgresql://` URL:
+
+```
+Host=aws-0-<region>.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<project-ref>;Password=<password>;SSL Mode=Require
+```
+
+Use port **5432** (session mode), not 6543 (transaction mode): startup migrations need a normal
+session. The pooler host cannot be guessed from the region, and the user name is
+`postgres.<project-ref>`; copy both from the dashboard.
+
+Optional: apply the migration manually instead of waiting for startup:
 
 ```powershell
 dotnet tool restore
 dotnet ef database update --project backend/PlacementTracker.Api
 ```
 
-This applies the migrations and creates the `PlacementTrackerDb` database if needed. The seven
-migrations cover users, openings, applications, status history, resumes, opening documents,
-notifications, interviews, reset tokens, offers and announcements.
-
-On the **first API start**, one admin account is seeded using `SeedAdmin:Password`. Students and
-openings are **not** seeded (see [Login details](#login-details)).
-
 ### 2. Set the development secrets (one-time)
 
-Two values are **not** stored in the repository: the JWT signing key and the admin password.
-Keep them in user-secrets for development and in environment variables (`Jwt__Key`,
-`SeedAdmin__Password`) for deployment.
+Three values are **not** stored in the repository: the database connection string, the JWT signing
+key and the admin password. Keep them in user-secrets for development and in environment variables
+(`ConnectionStrings__Default`, `Jwt__Key`, `SeedAdmin__Password`) for deployment.
 
 ```powershell
+dotnet user-secrets set "ConnectionStrings:Default" "<connection string>" --project backend/PlacementTracker.Api
 dotnet user-secrets set "Jwt:Key" "<at-least-32-characters>" --project backend/PlacementTracker.Api
 dotnet user-secrets set "SeedAdmin:Password" "your-admin-password" --project backend/PlacementTracker.Api
 ```
 
 The password is required the first time the API starts on an empty database: without it, the API
-stops with a message telling you to set `SeedAdmin:Password`. If the JWT key is missing in
-Development, the API generates a temporary one, so logins stop working whenever the API restarts.
-Outside Development both values are required.
+stops with a message telling you to set `SeedAdmin:Password`. The connection string is required in
+every environment. If the JWT key is missing in Development, the API generates a temporary one, so
+logins stop working whenever the API restarts. Outside Development all three values are required.
 
 ### 3. Start the API
 
@@ -222,7 +238,6 @@ In a second terminal:
 ```powershell
 cd frontend
 npm install
-Set-Location 'E:\Final year Project\Placement Tracker\frontend'
 npm start
 ```
 
@@ -237,7 +252,7 @@ or `npm.cmd run build`.
 ### Run the automated tests
 
 The backend has an xUnit integration test suite. It starts the real API with an in-memory
-SQLite database, so it never touches your LocalDB data.
+SQLite database, so it never touches your PostgreSQL data.
 
 ```powershell
 dotnet test backend/PlacementTracker.Api.Tests/PlacementTracker.Api.Tests.csproj
@@ -495,7 +510,7 @@ Swagger at http://localhost:5193/swagger lists every endpoint and its request sc
 
 | Setting | Where | Notes |
 |---|---|---|
-| Database connection | `backend/PlacementTracker.Api/appsettings.json` | `ConnectionStrings:Default` |
+| Database connection | user-secrets (dev) / `ConnectionStrings__Default` (deploy) | PostgreSQL; the committed default is empty |
 | JWT signing key | user-secrets (dev) / `Jwt__Key` (deploy) | Never committed to the repository |
 | JWT issuer, audience and expiry | `appsettings.json` | `Jwt` section, 8-hour tokens by default |
 | CORS origins | `appsettings.json` | `Cors:AllowedOrigins` |
@@ -533,14 +548,14 @@ Placement Tracker/
   .config/dotnet-tools.json
   backend/PlacementTracker.Api/
     Program.cs                 API setup, JWT, CORS, rate limit, admin seeding
-    appsettings.json           Connection string, JWT settings, CORS origins
+    appsettings.json           JWT settings, CORS origins (connection string comes from secrets)
     Controllers/               Auth, openings, applications, interviews, offers,
                                announcements, notifications, analytics, students,
                                profile/resume, dashboard
-    Data/                      AppDbContext, DbSeeder
+    Data/                      AppDbContext, DbSeeder, DesignTimeDbContextFactory
     Dtos/                      Request and response shapes
     Middleware/                ExceptionHandlingMiddleware
-    Migrations/                Seven EF Core migrations
+    Migrations/                InitialCreate (PostgreSQL)
     Models/                    User, Opening, JobApplication, ApplicationStatusHistory,
                                InterviewRound, Offer, Announcement, Notification,
                                PasswordResetToken, enums
@@ -597,15 +612,17 @@ dotnet build backend/PlacementTracker.Api
 dotnet ef database update --project backend/PlacementTracker.Api
 ```
 
-### LocalDB connection fails
+### The database connection fails
 
-```powershell
-sqllocaldb info MSSQLLocalDB
-sqllocaldb start MSSQLLocalDB
-```
-
-Confirm the connection string in `appsettings.json` points at
-`(localdb)\MSSQLLocalDB`.
+- **`password authentication failed`** — the password in `ConnectionStrings__Default` is wrong.
+  Copy the string again from Supabase (Project → Connect). The shared pooler user name is
+  `postgres.<project-ref>`, not plain `postgres`.
+- **`Tenant or user not found`** — the host and user name belong to different projects. Copy the
+  whole Session pooler string from the dashboard instead of typing it.
+- **Timeout or `Connection refused`** — use the **Session pooler** host on port 5432. A direct
+  connection (`db.<project-ref>.supabase.co`) is IPv6-only on the free plan.
+- **Special characters in the password** — wrap the value in single quotes if it contains `;`, for
+  example `Password='abc;def'`. Do not percent-encode it; that is only for `postgresql://` URLs.
 
 ### Requests return 401 or 403
 
@@ -637,16 +654,15 @@ Renaming another file type to `.pdf` will not work.
   reset flow works without email. A real deployment must send it by email and never expose it.
 - **File validation.** Uploads check the `%PDF-` signature and size; they are not virus-scanned.
   A production system should also store files outside the web root and serve them with signed URLs.
-- **SQL Server is required.** Local development uses LocalDB; Render uses a hosted SQL Server
-  (Azure SQL, Somee, ...) because Render does not offer SQL Server. Switching to Render Postgres
-  would mean changing the EF Core provider and regenerating the migrations.
+- **PostgreSQL is required.** The API uses Npgsql; there is no LocalDB fallback. Free Supabase
+  projects pause after a week without activity, so open the dashboard to resume one before a demo.
 - **Uploads are ephemeral on Render's free plan.** Files survive until the next deploy unless you
   attach a disk and set `Storage__UploadsPath`.
 - **Small-scale analytics.** Analytics loads applications and offers into memory. This is fine
   for a hackathon dataset, not for large production volumes.
 - **No pagination.** Lists return all relevant rows.
-- **CI not running yet.** `.github/workflows/ci.yml` builds and tests both apps, but it only runs
-  after the project is pushed to GitHub.
+- **CI is green.** `.github/workflows/ci.yml` builds the backend, runs the 53 integration tests and
+  builds the frontend on every push to `main`.
 
 ## Deploy to Render
 
@@ -654,35 +670,49 @@ The repository ships with **one Docker image** that builds the Angular app, publ
 serves both from a single URL. Production therefore uses `/api` on the same origin, so there is no
 CORS setup or second URL to configure. `render.yaml` describes the service for Render Blueprints.
 
-### Before you deploy: a SQL Server database
+### Before you deploy: a Supabase database
 
-Render does **not** host SQL Server, and LocalDB only exists on Windows. Create a database first
-on a service that gives you a normal connection string, for example:
+Render's own PostgreSQL service expires after a short free trial, so create a free
+[Supabase](https://supabase.com) project first:
 
-- Azure SQL Database (free tier), or
-- Somee / MonsterASP (free SQL Server hosting).
-
-The connection string must use a user name and password, not `Trusted_Connection`:
+1. Sign in at https://supabase.com and choose **New project**.
+2. Pick a name, a strong database password and the region closest to your Render region.
+   Save the password; it is shown only once.
+3. Wait until the project finishes provisioning (about two minutes).
+4. Open **Project → Connect** and choose the **Session pooler** tab. Copy the string:
 
 ```
-Server=tcp:your-server.database.windows.net,1433;Database=PlacementTrackerDb;
-User Id=your-user;Password=your-password;Encrypt=True;TrustServerCertificate=False
+postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres
 ```
 
-If your host uses a firewall, allow Render's outbound IPs, or use a host that accepts public
-connections.
+5. Convert it to the key/value form Npgsql expects, replacing the password placeholder:
+
+```
+Host=aws-0-<region>.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<project-ref>;Password=<your-password>;SSL Mode=Require
+```
+
+Use port **5432** (session mode). Port 6543 is transaction mode and cannot run the startup
+migration. Keep the string private: it contains the database password.
+
+The tables are created automatically on the first API start. You do not need to run any SQL in
+the Supabase dashboard.
+
+Supabase free projects pause after about a week without activity. Open the dashboard and press
+**Restore** before a demo, then wait for the project to resume.
 
 ### Deploy with the Blueprint
 
 1. Push the project to GitHub.
 2. In Render, choose **New → Blueprint**, pick the repository and apply it.
 3. Render asks for two secret values:
-   - `ConnectionStrings__Default` — the SQL Server connection string above.
+   - `ConnectionStrings__Default` — the Supabase Session pooler string above.
    - `SeedAdmin__Password` — the first admin password (the e-mail is `admin@placement.local`).
-4. Open the service URL when the deploy finishes. The first start applies pending EF Core
-   migrations automatically and then creates the admin account.
+4. Open the service URL when the deploy finishes. The first start applies the EF Core migration
+   automatically (creating every table in Supabase) and then creates the admin account.
 
-`render.yaml` also sets the admin e-mail/name and generates a `Jwt__Key` value.
+`render.yaml` also sets the admin e-mail/name and generates a `Jwt__Key` value. If you prefer to
+create the service by hand instead of using the Blueprint, choose **New → Web Service**, select
+**Docker** as the runtime, keep the free plan and add the same environment variables.
 
 ### Uploaded files
 
@@ -705,7 +735,7 @@ viva, or use a paid instance.
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `ConnectionStrings__Default` | Yes | Hosted SQL Server connection string |
+| `ConnectionStrings__Default` | Yes | Supabase Session pooler connection string (PostgreSQL) |
 | `Jwt__Key` | Yes | Signs login tokens; at least 32 characters (generated by the blueprint) |
 | `SeedAdmin__Password` | Yes on first start | Password for the seeded admin |
 | `SeedAdmin__Email` | No | Defaults to `admin@placement.local` |
@@ -729,6 +759,7 @@ $env:ASPNETCORE_ENVIRONMENT = "Production"
 $env:PORT = "5193"
 $env:Jwt__Key = "<at-least-32-characters>"
 $env:SeedAdmin__Password = "<your-admin-password>"
+$env:ConnectionStrings__Default = "<Supabase Session pooler connection string>"
 dotnet .publish/PlacementTracker.Api.dll
 ```
 
@@ -752,12 +783,13 @@ docker run --rm -p 5193:10000 `
   -e PORT=10000 `
   -e Jwt__Key="<at-least-32-characters>" `
   -e SeedAdmin__Password="<your-admin-password>" `
-  -e ConnectionStrings__Default="<hosted SQL Server connection string>" `
+  -e ConnectionStrings__Default="<Supabase Session pooler connection string>" `
   placement-tracker
 ```
 
-LocalDB cannot be reached from a Linux container, so use a hosted SQL Server connection string for
-this check. The [Deploy to Render](#deploy-to-render) section shows the same steps without Docker.
+The container needs a real PostgreSQL database. Use the Supabase connection string; a `localhost`
+database inside the container is not reachable. The [Deploy to Render](#deploy-to-render) section
+shows the same steps without Docker.
 
 `.github/workflows/ci.yml` builds and tests the backend and builds the frontend on every push to
 `main`; the [latest run](https://github.com/sachanshivam0803/Placement-Tracker/actions/workflows/ci.yml)

@@ -1,9 +1,11 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
 # Deploy with: Render Dashboard -> New -> Blueprint -> pick this repository.
 #
-# The API needs a SQL Server database. Render does not host SQL Server, so
-# create one first (Azure SQL, Somee, MonsterASP, ...) and paste its connection
-# string into ConnectionStrings__Default when Render asks for it.
+# Database: Supabase (PostgreSQL). Create a free Supabase project first, open
+# Project -> Connect -> Session pooler, and paste that string into
+# ConnectionStrings__Default when Render asks for it. Use session mode (port
+# 5432), not transaction mode (port 6543): the app runs EF Core migrations and
+# keeps normal connections open.
 services:
   - type: web
     name: placement-tracker

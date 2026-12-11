@@ -8,7 +8,7 @@ using PlacementTracker.Api.Data;
 
 namespace PlacementTracker.Api.Tests.Infrastructure;
 
-// Starts the real API in memory, but replaces SQL Server with a private SQLite database.
+// Starts the real API in memory, but replaces PostgreSQL with a private SQLite database.
 // The database lives as long as this factory, so every test gets a clean copy.
 public sealed class PlacementTrackerApiFactory : WebApplicationFactory<Program>
 {
@@ -44,7 +44,7 @@ public sealed class PlacementTrackerApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
-            // Remove the application's SQL Server registration before adding SQLite.
+            // Remove the application's PostgreSQL registration before adding SQLite.
             // The IDbContextOptionsConfiguration check also covers newer EF Core versions.
             var descriptors = services
                 .Where(d =>

@@ -321,8 +321,8 @@ public class OpeningsController : BaseApiController
         MaxBacklogs = o.MaxBacklogs,
         GraduationYear = o.GraduationYear,
 
-        // SQL Server does not remember DateTimeKind, so mark these as UTC.
-        // That makes the JSON end with "Z" and the browser shows local time.
+        // The database stores UTC, so mark these as UTC. That makes the JSON
+        // end with "Z" and the browser shows local time.
         Deadline = DateTime.SpecifyKind(o.Deadline, DateTimeKind.Utc),
         IsClosed = o.IsClosed,
         PostedOn = DateTime.SpecifyKind(o.PostedOn, DateTimeKind.Utc),

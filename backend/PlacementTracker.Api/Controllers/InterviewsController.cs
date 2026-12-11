@@ -121,7 +121,7 @@ public class InterviewsController : BaseApiController
         Id = interview.Id,
         ApplicationId = interview.JobApplicationId,
         RoundName = interview.RoundName,
-        // SQL Server does not keep DateTimeKind, so mark it UTC for the browser
+        // The database stores UTC, so mark it UTC for the browser
         ScheduledAt = DateTime.SpecifyKind(interview.ScheduledAt, DateTimeKind.Utc),
         Mode = interview.Mode,
         VenueOrLink = interview.VenueOrLink,
